@@ -1,0 +1,106 @@
+{
+  "version": "1.5.4",
+  "reviewedManifestSHA256": "66755ed6af460b4be3a31f0065fa4b52816637a5d5156c0339cb53ea3e7e8008",
+  "buildInputsSHA256": "abde7515bb393d520a8ce52d81176f1dc6b14489c20e6fba33d4d8b221533a86",
+  "allBundledFilesVerified": 23,
+  "deepStrictVerified": true,
+  "mountedVerified": true,
+  "bundleID": "space.alimp.maclayoutswitcher.next",
+  "binarySHA256": "d9b5c0d34d8aed402ecfcd32583b95522444903cd2db84ec5602e1f6da3e944a",
+  "bundledFiles": {
+    "Contents/Info.plist": [
+      "file",
+      "fc5913c64d06bebae90280d5cc07cb5213061c864bd0573740fd28a3a9ca6c18"
+    ],
+    "Contents/PkgInfo": [
+      "file",
+      "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    ],
+    "Contents/_CodeSignature/CodeResources": [
+      "file",
+      "0e129348d33a1137ac5631ae93f2ef066c44f5078bd489ba69decf498f4a9320"
+    ],
+    "Contents/MacOS/MacLayoutSwitcher": [
+      "file",
+      "d9b5c0d34d8aed402ecfcd32583b95522444903cd2db84ec5602e1f6da3e944a"
+    ],
+    "Contents/Resources/AppIcon.icns": [
+      "file",
+      "7e72a61879e102c2f0eb93bb74a449f4af964032103b19d3e98496492a9f2d0c"
+    ],
+    "Contents/Resources/self-update.sh": [
+      "file",
+      "d380c0082d5182f2207e6a5ffb8e3c273e5f98b7ca6f1e84ecbbff9a630cf1f5"
+    ],
+    "Contents/Helpers/SpeechRecognizer": [
+      "file",
+      "00f2c7ce5187ef8c793d245ec1ec759c47404d30c331843065abb212b2ce4e6c"
+    ],
+    "Contents/Resources/Licenses/Rust-dependencies.txt": [
+      "file",
+      "e8633e77622881e163b9f45ca9efb23735ca986d15757b7990439c5e95c61414"
+    ],
+    "Contents/Resources/Licenses/Rust-APACHE.txt": [
+      "file",
+      "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    ],
+    "Contents/Resources/Licenses/GigaSTT-MIT.txt": [
+      "file",
+      "cae9838ef0894c8601f14948f86c54be9565e624d406eb21a3b11333950b9185"
+    ],
+    "Contents/Resources/Licenses/ONNXRuntime-MIT.txt": [
+      "file",
+      "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    ],
+    "Contents/Resources/Licenses/GigaAM-LICENSE.txt": [
+      "file",
+      "f00de6715714c7a63d08639cdbfaa40224eefc407302614bd19f1a8b98c875aa"
+    ],
+    "Contents/Resources/Licenses/gigastt-NOTICE.txt": [
+      "file",
+      "e1785e09865cba50080828ea5eb3827e613bcc8ca6259eae57a3893f9b8da47f"
+    ],
+    "Contents/Resources/Licenses/README.txt": [
+      "file",
+      "d39948997bb0e114f12a6a86c89c3da6c151b005c62f6bead53f6e7e669622e6"
+    ],
+    "Contents/Resources/Licenses/Rust-MIT.txt": [
+      "file",
+      "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"
+    ],
+    "Contents/Resources/Licenses/ONNXRuntime-ThirdPartyNotices.txt": [
+      "file",
+      "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/KEYBOOP_LICENSE.txt": [
+      "file",
+      "885b18ae62a96210f9903246bd160162937c71915680bed81f3c2b02e544fd6a"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/words_ru.json": [
+      "file",
+      "704f45617f2b9aeea99e3abc21b0d2a3e795ab98a95d90292c8b04e7f962c4d2"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/words_en.json": [
+      "file",
+      "1d16ce0065f60c0126ec24bf62179780c4203bb485eb1dcaa81e7e6b7385ee98"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/KEYSWITCHER_LICENSE.txt": [
+      "file",
+      "383a1b56e5d0ca2af75cadfc797b842dd37a351574d4f8a2141d8c7c18b5b1e3"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/trigrams_ru.json": [
+      "file",
+      "69056ac090486cfe6746b8910fa3dc1f45182bd47f5d08ee0b3688ad7d94adb3"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/trigrams_en.json": [
+      "file",
+      "681b522337091c1518cdc8ea6a8654681fabd3a8356d59be49e98c441db469bf"
+    ],
+    "Contents/Resources/MacLayoutSwitcher_SwitcherCore.bundle/KEYBOOP_PROVENANCE.json": [
+      "file",
+      "6d227162fa6d38bed49b75d69de7e85852b9a276a0b959df274c04aed312932a"
+    ]
+  },
+  "dmgSHA256": "dafdc42f62605bcb1b077c39a1a764759bbe761fcedc523d91015a5a10fd40e7",
+  "dmgBytes": 12228130
+}

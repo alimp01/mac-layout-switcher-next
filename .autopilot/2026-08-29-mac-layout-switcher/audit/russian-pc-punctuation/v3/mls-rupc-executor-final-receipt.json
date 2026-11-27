@@ -1,0 +1,33 @@
+{
+  "/tmp/mls-rupc-native-revision3-final.log": {
+    "sha256": "335cdcb3bda1be16b6f59b55343258b95ecc904fdfcd51d97025687ece022b61",
+    "bytes": 2057
+  },
+  "/tmp/mls-rupc-v3-native-next-regressions.log": {
+    "sha256": "ebe5c2ef0846fa4dc40ecd06f2695106140115ec32aa37066c298b7c10c66442",
+    "bytes": 4286
+  },
+  "/tmp/mls-rupc-v2-native-adapter.log": {
+    "sha256": "653f35e914f397255c92c3f95f9deaac57e15c709c65aaca0e605a3fbe737c36",
+    "bytes": 1446
+  },
+  "/tmp/mls-rupc-v2-native-selection-delay.log": {
+    "sha256": "60bee98b97e7eb6f6202d6c4087819b9701991fe5343a33ca469b3e859b04ce5",
+    "bytes": 771
+  },
+  "/tmp/mls-rupc-core-v3-targeted.log": {
+    "sha256": "ed1850c62ae68b796649be9bdc724b731db12776ddcff4b2cf80a0e808b56b13",
+    "bytes": 2887
+  },
+  "/tmp/mls-rupc-mixed-reverse-finalfixture-red.log": {
+    "sha256": "a8311022a9c9bf71eb6d57e86224fe28751b1dbb0e8e09b66a4e72c685a5d2aa",
+    "bytes": 3302
+  },
+  "/tmp/mls-rupc-reviewer-gap-green.log": {
+    "sha256": "63e1e2a3e7114dd2e7bc8e9492e8d706152c3e72fa0101fce5b2743761cc2c8f",
+    "bytes": 364
+  },
+  "native_next_exit_status": 0,
+  "freeze_manifest": "/tmp/mls-rupc-executor-freeze-v3.sha256",
+  "freeze_sha256": "eb33cf8463d9f1435f86518d3d11c02d2debd757b9f5f934100780b01419c4df"
+}

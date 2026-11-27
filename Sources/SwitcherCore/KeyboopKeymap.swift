@@ -19,8 +19,9 @@ enum Keymap {
     }
 
     static func convert(_ text: String, toCyrillic: Bool, table: [Character: Character]?) -> String {
-        // This port has no TIS/global dynamic table. The executor uses the same fixed map.
-        if let table { return String(text.map { table[$0] ?? $0 }) }
+        // The platform supplies a prepared profile; quote normalization remains
+        // identical with and without its symbol overlay.
+        if let table { return String(text.map { table[straighten($0)] ?? straighten($0) }) }
         return KeyMap.convert(String(text.map(straighten)), to: toCyrillic ? .ru : .en)
     }
 

@@ -1,0 +1,9 @@
+{
+  "fixture_identical": true,
+  "red_fixture_sha256": "bf018a83c5edeb7a8507bd3b1a551b4ee144d4199390aac90ed4079360467e34",
+  "green_fixture_sha256": "bf018a83c5edeb7a8507bd3b1a551b4ee144d4199390aac90ed4079360467e34",
+  "red_log": "/tmp/mls-rupc-flight.log",
+  "green_log": "/tmp/mls-rupc-flight-green.log",
+  "source_provenance": "/tmp/mls-keyboard-engine.r5Qrao/source-provenance.json",
+  "freeze_sha256": "12cd8265072282ade4014b2b63fcbbc6800bd42db452a5d0a575e9b8f834bc35"
+}

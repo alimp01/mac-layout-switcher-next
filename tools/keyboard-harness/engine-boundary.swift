@@ -22,9 +22,15 @@ private let harnessKeyboardData: CFData? = {
     return CFDataCreateCopy(nil, Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue())
 }()
 func harnessCopyKeyboardInputSource() -> Unmanaged<TISInputSource>? {
-    harnessKeyboardSource.map { Unmanaged.passRetained($0) }
+    #if MLS_NATIVE_LAYOUT_PROFILE
+    if harnessTranslateSelectedProfile { return harnessCopyProfileInputSource() }
+    #endif
+    return harnessKeyboardSource.map { Unmanaged.passRetained($0) }
 }
 func harnessKeyboardLayoutData(_ source: TISInputSource) -> UnsafeMutableRawPointer? {
+    #if MLS_NATIVE_LAYOUT_PROFILE
+    if harnessTranslateSelectedProfile { return TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) }
+    #endif
     guard let original = harnessKeyboardSource, CFEqual(source, original), let data = harnessKeyboardData else { return nil }
     return Unmanaged.passUnretained(data).toOpaque()
 }
@@ -35,8 +41,28 @@ func harnessKeyboardSnapshotDescription() -> String {
     let digest = SHA256.hash(data: data as Data).map { String(format: "%02x", $0) }.joined()
     return "source=\(identifier); uchrBytes=\(CFDataGetLength(data)); uchrSHA256=\(digest)"
 }
+#if MLS_NATIVE_LAYOUT_PROFILE
+// Run production source selection against read-only TIS objects. Selection is
+// confined to this process and cannot change the user's active input source.
+var harnessProfileSource: TISInputSource? = harnessKeyboardSource
+var harnessProfileSources: [TISInputSource]?
+var harnessTranslateSelectedProfile = false
+var harnessPunctuationAllocationFails = false
+func harnessCopyProfileInputSource() -> Unmanaged<TISInputSource>? {
+    harnessProfileSource.map { Unmanaged.passRetained($0) }
+}
+func harnessSelectProfileInputSource(_ source: TISInputSource) -> OSStatus {
+    harnessProfileSource = source
+    return noErr
+}
+func harnessCreateProfileInputSourceList() -> Unmanaged<CFArray>? {
+    if let sources = harnessProfileSources { return Unmanaged.passRetained(sources as CFArray) }
+    return TISCreateInputSourceList(nil, false)
+}
+#else
 // Engine's selected destination is local to the fixture.
 public enum LayoutSwitcher {
+    static func russianLayout() -> RussianLayout { .standard }
     static var language: Lang = .en
     public static func current() -> Lang? { language }
     @discardableResult public static func select(_ language: Lang) -> Bool {
@@ -44,6 +70,7 @@ public enum LayoutSwitcher {
         return true
     }
 }
+#endif
 let harnessPID: pid_t = 12345
 var harnessFrontPID: pid_t = harnessPID
 var currentFixture: FixtureAX!

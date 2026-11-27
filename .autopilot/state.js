@@ -11,7 +11,7 @@ window.STATE =
   "memoryFile": "CLAUDE.md",
   "skillDir": "/home/claudebot/.claude/skills/autopilot",
   "startedAt": "2026-08-29T03:22:57+00:00",
-  "updatedAt": "2026-11-10",
+  "updatedAt": "2026-11-27",
   "stages": [
     {
       "id": "preflight",
@@ -48,25 +48,25 @@ window.STATE =
       "id": "build",
       "status": "active",
       "startedAt": "2026-08-29T03:52:30+00:00",
-      "note": "Next1.5.3 published/installed; both reviews approved; Safari selected-text Option physically accepted; Codex palette and G33 fresh Safari pending"
+      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
     },
     {
       "id": "review",
       "status": "pending",
       "startedAt": "2026-10-08T04:45:11.080956+00:00",
-      "note": "Next1.5.3 published/installed; both reviews approved; Safari selected-text Option physically accepted; Codex palette and G33 fresh Safari pending"
+      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
     },
     {
       "id": "final",
       "status": "pending",
       "startedAt": "2026-08-29T05:25:00+00:00",
-      "note": "Next1.5.3 published/installed; both reviews approved; Safari selected-text Option physically accepted; Codex palette and G33 fresh Safari pending"
+      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
     }
   ],
   "requirements": {
-    "total": 42,
+    "total": 43,
     "done": 36,
-    "inTicket": 5,
+    "inTicket": 6,
     "droppedNote": "G07 отменён пользователем в пользу G08",
     "inSpec": 0,
     "placeholder": 0,
@@ -1005,15 +1005,25 @@ window.STATE =
       "codeCommit": "8a8907a864773f36869e6364ecf4f207df653b45",
       "review": "Spec APPROVE0; Standards APPROVE0",
       "note": "Implementation, two reviews, tests, publication and installation complete. User physically accepted Safari selected мзт→vpn with Option; exact Codex palette pending."
+    },
+    {
+      "id": "41",
+      "title": "Пунктуация Русской — ПК",
+      "requirements": [
+        "G36"
+      ],
+      "status": "in-progress",
+      "blockedBy": [],
+      "note": "V3 code/reviews/118tests/native/fullspeech/mountedDMG passed; release/install and physical punctuation acceptance pending"
     }
   ],
   "singlePass": null,
   "tests": {
-    "passed": 110,
+    "passed": 118,
     "failed": 0,
     "runtime": "Linux XCTest",
-    "commit": "8a8907a864773f36869e6364ecf4f207df653b45",
-    "note": "Actual Linux110/0; final native targeted checks and reviewed prior full-run provenance in G35 QA; live Safari/Codex pending"
+    "manifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
+    "note": "Actual final V3 full Linux118/0; final native matrix/default/repair/Option/caret and source-matched fullspeech/mountedDMG passed; physical punctuation acceptance pending"
   },
   "debt": {
     "placeholders": [],
@@ -1159,6 +1169,11 @@ window.STATE =
       "spec": "review_browser_family_spec",
       "standards": "review_browser_family_standards",
       "result": "Both final approved 0 findings; exact manifest e0635fa95231c2118c297077d29ffc29f49e88cd1f6ef2be61b25cfb73c1f7b3"
+    },
+    "G36": {
+      "spec": "review_russian_pc_spec",
+      "standards": "review_russian_pc_standards",
+      "result": "Both V3 APPROVE0; 112-file freeze; all prior review findings resolved"
     }
   },
   "blind": {
@@ -1596,5 +1611,20 @@ window.STATE =
     "codeCommit": "5c2d1c1298f4fa19ba3fb68ea56cb021b1b425bd",
     "publication": "main/archiveSHA/PAX/all626Gitblobs verified08.11",
     "installedPIDObserved08Nov": 30983
+  },
+  "russianPCPunctuationAudit": {
+    "ticket": "41",
+    "baseline": "5062997a29c00d291a6507272f7d50b6ee2c16a6",
+    "status": "code-reviewed and validated; release/install pending",
+    "reported": "ABC Shift+/ ? must become comma in corrected Russian text",
+    "sources": "User screenshot ABC + Русская — ПК",
+    "candidateVersion": "1.5.4",
+    "evidence": "2026-08-29-mac-layout-switcher/audit/russian-pc-punctuation",
+    "physicalAcceptance": "pending",
+    "publishedVersion": "1.5.3",
+    "manifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
+    "reviews": "Spec APPROVE0 / Standards APPROVE0",
+    "native": "final matrix + complete existing Next modes PASS; independent identical completion-gap RED→GREEN",
+    "linux": "118/0 actual final V3 full run"
   }
 };

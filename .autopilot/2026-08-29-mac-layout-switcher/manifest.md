@@ -50,3 +50,5 @@
 | G34 | «Убери надпись next … иконки в трее» | done | Удалить только видимый префикс Next; язык/пауза/диктовка сохранены | tray-label-spec.md → T39 |
 
 | G35 | «Опять ошибка… починить это везде…» | in-ticket | Next1.5.3 fix/reviews/release done; physical Safari selected мзт→vpn accepted; exact Codex palette pending | replacement-compatibility-spec.md → T40 |
+
+| G36 | «у меня клавитура русская это русская ПК… shift и знак вопроса… меняешь на ? вместо ,» | in-ticket | Учитывать пунктуацию выбранной «Русской — ПК» при исправлении; сохранять английские вопросы и прежние гарантии ввода | russian-pc-punctuation-spec.md → T41 |

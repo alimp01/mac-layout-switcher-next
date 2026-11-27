@@ -428,7 +428,7 @@ public final class EngineCore {
         if !buffer.word.isEmpty {
             let word = buffer.word
             let target = Self.conversionTarget(for: word)
-            let converted = KeyMap.convert(word, to: target)
+            let converted = KeyMap.convert(word, to: target, russianLayout: detector.russianLayout)
             setBuffer(to: converted)
             manuallyCorrectedWord = true
             lastRegion = nil
@@ -439,7 +439,7 @@ public final class EngineCore {
         // Иначе — последнее завершённое слово вместе с его разделителем.
         if let region = lastRegion, !region.word.isEmpty {
             let target = Self.conversionTarget(for: region.word)
-            let converted = KeyMap.convert(region.word, to: target)
+            let converted = KeyMap.convert(region.word, to: target, russianLayout: detector.russianLayout)
             lastRegion = Region(word: converted, separator: region.separator)
             return EngineOutcome(command: .replaceLast(
                 len: region.word.count + region.separator.count,

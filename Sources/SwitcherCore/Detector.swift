@@ -11,6 +11,8 @@ public enum Verdict: Equatable, Sendable {
 /// Construct before installing input callbacks: initialization reads all four JSON files.
 /// Calls and exclusions belong to the owning engine's serial context, as before.
 public final class Detector {
+    /// Prepared by the platform before input handling; no system work in Core.
+    public var russianLayout: RussianLayout = .standard
     private let data: LayoutData
     private var exclusions: Set<String> = []
     private var previousWord: String?
@@ -108,11 +110,14 @@ public final class Detector {
     /// Boundary conversion retains punctuation unless it is part of a known RU word.
     public func convertedText(for word: String, to language: Lang) -> String {
         guard isReady else { return word }
-        if word.hasCyrillic && word.hasLatinLetter {
-            return Keymap.convert(word, toCyrillic: language == .ru)
+        let table = KeyMap.table(to: language, russianLayout: russianLayout)
+        if language == .ru, word.hasCyrillic && word.hasLatinLetter {
+            return Keymap.convert(word, toCyrillic: language == .ru, table: table)
         }
+        // Mixed reverse rescue has the same semantic trailing punctuation as
+        // every other automatic RU→EN correction; manual conversion is physical.
         return Keymap.smartConvert(word, toCyrillic: language == .ru,
-                                  isValidTarget: { self.data.wordsRu.contains($0) })
+                                  isValidTarget: { self.data.wordsRu.contains($0) }, table: table)
     }
 
     /// nil asks the live caller to wait: a final '.', ',' or ';' may be a letter in
@@ -120,7 +125,8 @@ public final class Detector {
     public func liveConvertedText(for word: String, to language: Lang) -> String? {
         guard isReady else { return nil }
         return Keymap.liveConvert(word, toCyrillic: language == .ru,
-                                 isValidTarget: { self.data.wordsRu.contains($0) })
+                                 isValidTarget: { self.data.wordsRu.contains($0) },
+                                 table: KeyMap.table(to: language, russianLayout: russianLayout))
     }
 
     private var exceptionSnapshot: LayoutExceptions { LayoutExceptions(ignored: exclusions) }

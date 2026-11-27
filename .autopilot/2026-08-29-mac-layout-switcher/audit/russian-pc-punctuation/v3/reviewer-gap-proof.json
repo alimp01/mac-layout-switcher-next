@@ -1,0 +1,9 @@
+{
+  "fixture_identical": true,
+  "red_fixture_sha256": "fbb7adab3551223f31ce5f25789917375cb9de5bbb535b05203216664fe676cf",
+  "green_fixture_sha256": "fbb7adab3551223f31ce5f25789917375cb9de5bbb535b05203216664fe676cf",
+  "red_log": "/var/folders/s7/blf5jdcs7q7bfjjxbt621w500000gn/T/mls-rupc-standards-gap.uxirpzdn/run.log",
+  "green_log": "/tmp/mls-rupc-reviewer-gap-green.log",
+  "source_provenance": "/tmp/mls-keyboard-engine.dF8uEq/source-provenance.json",
+  "freeze_sha256": "eb33cf8463d9f1435f86518d3d11c02d2debd757b9f5f934100780b01419c4df"
+}

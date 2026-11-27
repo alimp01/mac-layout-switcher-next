@@ -2,6 +2,7 @@
 #if os(macOS)
 import Foundation
 import Carbon.HIToolbox
+import SwitcherCore
 
 /// Перевод «код клавиши → символ» по активной раскладке через UCKeyTranslate
 /// (CarbonCore/UnicodeUtilities) — никакой зашитой таблицы под конкретную
@@ -15,6 +16,10 @@ enum KeyTranslator {
     private static var cachedLayoutData: Data?
     private static var keyboardType: UInt32 = 0
     private static var observer: NSObjectProtocol?
+    private static var enabledObserver: NSObjectProtocol?
+    private(set) static var russianLayout: RussianLayout = .standard
+    private(set) static var language: Lang?
+    static var onRussianLayoutChanged: ((RussianLayout) -> Void)?
 
     /// Warm before installing the tap. TIS never runs from characters().
     static func start() {
@@ -24,10 +29,21 @@ enum KeyTranslator {
                 forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
                 object: nil, queue: .main) { _ in refresh() }
         }
+        if enabledObserver == nil {
+            enabledObserver = DistributedNotificationCenter.default().addObserver(
+                forName: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String),
+                object: nil, queue: .main) { _ in refresh() }
+        }
     }
     static func refresh() {
         cachedLayoutData = currentLayoutData()
         keyboardType = UInt32(LMGetKbdType())
+        language = LayoutSwitcher.current()
+        let profile = LayoutSwitcher.russianLayout()
+        if profile != russianLayout {
+            russianLayout = profile
+            onRussianLayoutChanged?(profile)
+        }
     }
 
 

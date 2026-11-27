@@ -1,0 +1,23 @@
+{
+  "version": "1.5.4",
+  "manifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
+  "spec": {
+    "agent": "review_russian_pc_spec",
+    "verdict": "APPROVE",
+    "findings": 0,
+    "verified": "112 frozen/current files, diff,44 compiled native source provenance; independent Core/native matrix rerun"
+  },
+  "standards": {
+    "agent": "review_russian_pc_standards",
+    "verdict": "APPROVE",
+    "findings": 0,
+    "verified": "112 frozen/current files,14 executor file freeze,diff,44 native provenance; own undo and exact gap driver closed"
+  },
+  "resolved": [
+    "multi-source own-switch undo",
+    "mixed reverse automatic semantic punctuation",
+    "in-flight punctuation",
+    "post-worker/pre-main completion punctuation"
+  ],
+  "limits": "Native owned fixture; no physical application-wide acceptance claimed"
+}

@@ -1,0 +1,23 @@
+Engine regression scratch: /tmp/mls-keyboard-engine.i4G5C7
+FAIL: live switched source before punctuation
+Frozen TIS fixture: source=com.apple.keylayout.ABC; uchrBytes=5032; uchrSHA256=464baf9b5025c0e060e45b1ceeafe45307e8be4c7a518d1bf4606edfecd98545
+PASS: Russian PC physical Shift slash through EventTap/Engine/Typist
+Native punctuation source=ABC; keyboardType=0; uchrSHA256=464baf9b5025c0e060e45b1ceeafe45307e8be4c7a518d1bf4606edfecd98545
+Native punctuation source=RussianWin; keyboardType=0; uchrSHA256=94dfa9de2f2e3ea41b62b098258dca13595e40a3c6e73019da55da9a933063cb
+PASS native pair key=44 shift=false: "/" → "."
+PASS native pair key=44 shift=true: "?" → ","
+PASS native pair key=19 shift=true: "@" → "\""
+PASS native pair key=20 shift=true: "#" → "№"
+PASS native pair key=21 shift=true: "$" → ";"
+PASS native pair key=22 shift=true: "^" → ":"
+PASS native pair key=26 shift=true: "&" → "?"
+PASS native pair key=42 shift=true: "|" → "/"
+PASS native pair key=42 shift=false: "\\" → "\\"
+PASS native pair key=18 shift=true: "!" → "!"
+PASS native pair key=23 shift=true: "%" → "%"
+PASS native pair key=28 shift=true: "*" → "*"
+PASS native pair key=25 shift=true: "(" → "("
+PASS native pair key=29 shift=true: ")" → ")"
+PASS native pair key=27 shift=true: "_" → "_"
+PASS native pair key=24 shift=true: "+" → "+"
+PASS: physical auto Space/Enter/ShiftEnter, caret, undo, repeated Option

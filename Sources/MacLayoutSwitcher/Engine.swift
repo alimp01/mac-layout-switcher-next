@@ -26,6 +26,8 @@ public final class Engine {
     private lazy var conversionNotice = ConversionNotice()
     private var queuedNavigation = false
     private var trackedBatch: TrackedInputBatch?
+    private var selectingLayout = false
+    private var livePunctuation: (batch: TrackedInputBatch, receipt: Typist.BufferedReceipt)?
     private var inputApplicationPID: pid_t?
     private var inputSequence: UInt64 = 0
     let dictation = DictationCoordinator()
@@ -109,6 +111,7 @@ public final class Engine {
         environment.onChange = { [weak self] in self?.inputFocus.invalidate() }
         inputFocus.onChange = { [weak self] in
             self?.selectionConverter.cancel()
+            self?.livePunctuation = nil
             self?.core.resetTrackingPreservingCaretJump()
             self?.queuedNavigation = false
         }
@@ -118,7 +121,9 @@ public final class Engine {
         }
         inputFocus.shouldSample = { [weak self] in self?.typist.isBusy == false && self?.selectionConverter.isPending == false }
         typist.onIdle = { [weak self] in
-            guard let self, !self.typist.isBusy else { return }
+            // An older idle callback must not retire a newer live handoff whose
+            // exact completion has yet to update the selected input source.
+            guard let self, !self.typist.isBusy, self.livePunctuation == nil else { return }
             self.trackedBatch = nil
             if self.queuedNavigation { self.inputFocus.invalidate() }
             else { self.inputFocus.finishBatch() }
@@ -138,7 +143,15 @@ public final class Engine {
     @discardableResult
     public func start() -> Bool {
         resetPhysicalInputState()
+        KeyTranslator.onRussianLayoutChanged = { [weak self] profile in
+            guard let self else { return }
+            self.detector.russianLayout = profile
+            // A changed destination profile revokes queued text authority.
+            // Our own ABC ↔ Russian switch keeps the same profile and undo.
+            if !self.selectingLayout { self.inputFocus.invalidate() }
+        }
         KeyTranslator.start()
+        detector.russianLayout = KeyTranslator.russianLayout
         Typist.warmUp()
         environment.start()
         let started = tap.start { [weak self] stroke in
@@ -155,6 +168,7 @@ public final class Engine {
 
     /// Останавливает перехват.
     public func stop() {
+        KeyTranslator.onRussianLayoutChanged = nil
         dictation.paused = true
         dictation.cancel()
         resetPhysicalInputState()
@@ -167,6 +181,7 @@ public final class Engine {
     /// Tap suspension and shortcut recording can hide any corresponding key-up.
     /// No ownership or modifier-tap state may survive those boundaries.
     private func resetPhysicalInputState() {
+        livePunctuation = nil
         selectionConverter.cancel()
         dictationGesture.reset()
         dictationRequested = false
@@ -353,6 +368,7 @@ public final class Engine {
                let event = Self.textEditingRepeat(for: stroke),
                let replay = Self.replayPress(for: stroke, events: [event]) {
                 _ = core.handle(.reset)
+                livePunctuation = nil
                 let navigates = Self.isNavigationBoundary(event)
                 replayPhysical(replay, navigates: navigates)
                 if navigates { queuedNavigation = true }
@@ -369,7 +385,9 @@ public final class Engine {
             // очередью ПОСЛЕ синтетики; ядро получает его прямо сейчас, чтобы
             // порядок решений совпадал с порядком доставки. Не смогли создать
             // событие для переигрывания — ведём себя как в спокойном режиме.
-            if typist.isBusy, trackedBatch?.permit.isAllowed == true || inputFocus.ticket != nil, let replay = Self.replayPress(for: stroke, events: events) {
+            if typist.isBusy || livePunctuation != nil,
+               trackedBatch?.permit.isAllowed == true || inputFocus.ticket != nil,
+               let replay = Self.replayPress(for: stroke, events: events) {
                 let navigates = events.contains(where: Self.isNavigationBoundary)
                 if queuedNavigation {
                     _ = core.handle(.reset)
@@ -377,8 +395,12 @@ public final class Engine {
                     suppressedKeyUps.insert(stroke.keyCode)
                     return .suppress
                 }
+                // Prebuild the alternative before telling Core it was typed.
+                // The queue retains raw input unless this live correction posts.
+                let punctuation = queuedLivePunctuation(events: events, flags: stroke.flags)
+                let dispatchedEvents = punctuation.map { [InputEvent.char($0.character)] } ?? events
                 var consumed = false
-                for event in events {
+                for event in dispatchedEvents {
                     // Разделитель на границе: если ядро исправляет слово, execute
                     // поставит перепечатку и затем этот же `replay` как досылку.
                     if dispatch(event, stroke: stroke, prepared: replay) == .suppress {
@@ -386,12 +408,14 @@ public final class Engine {
                     }
                 }
                 if !consumed {
-                    replayPhysical(replay, navigates: navigates)
+                    replayPhysical(replay, navigates: navigates, afterReplacement: punctuation.map { ($0.press, $0.receipt) })
                 }
                 if navigates { queuedNavigation = true }
                 suppressedKeyUps.insert(stroke.keyCode)
                 return .suppress
             }
+
+            livePunctuation = nil
 
             var decision = TapDecision.pass
             for event in events {
@@ -408,9 +432,27 @@ public final class Engine {
         }
     }
 
-    private func replayPhysical(_ press: Typist.KeyPress, navigates: Bool) {
-        if let batch = trackedBatch, batch.permit.isAllowed { typist.send(press, batch: batch) }
+    private func replayPhysical(_ press: Typist.KeyPress, navigates: Bool,
+                                afterReplacement: (press: Typist.KeyPress, receipt: Typist.BufferedReceipt)? = nil) {
+        if let batch = trackedBatch, batch.permit.isAllowed { typist.send(press, batch: batch, afterReplacement: afterReplacement) }
         else { typist.send(press, ticket: inputFocus.ticket, navigates: navigates) }
+    }
+
+    private func queuedLivePunctuation(events: [InputEvent], flags: CGEventFlags)
+        -> (character: Character, press: Typist.KeyPress, receipt: Typist.BufferedReceipt)? {
+        guard let pending = livePunctuation else { return nil }
+        guard pending.batch === trackedBatch, KeyTranslator.language == .en,
+              detector.russianLayout == .pc,
+              flags.intersection([.maskAlternate, .maskControl, .maskCommand]).isEmpty,
+              events.count == 1, case .char(let character) = events[0],
+              !character.isLetter, !character.isNumber else { livePunctuation = nil; return nil }
+        let mapped = KeyMap.convert(String(character), to: .ru, russianLayout: .pc)
+        guard mapped.count == 1, let target = mapped.first, !target.isLetter, !target.isNumber else {
+            livePunctuation = nil; return nil
+        }
+        guard target != character else { return nil }
+        guard let press = Typist.makeUnicodePress(target) else { livePunctuation = nil; return nil }
+        return (target, press, pending.receipt)
     }
 
     private static func isNavigationBoundary(_ event: InputEvent) -> Bool {
@@ -480,7 +522,7 @@ public final class Engine {
                   !self.environment.secure, !self.inputFocus.isProtectedField, !self.environment.chromium, !self.isRecordingHotkey,
                   !self.dictation.isActive, !self.dictationRequested,
                   self.physicalFlags.intersection([.maskShift, .maskAlternate, .maskCommand, .maskControl]).isEmpty else { return }
-            self.execute(self.core.liveCorrection())
+            self.execute(self.core.liveCorrection(), live: true)
         }
     }
 
@@ -491,8 +533,19 @@ public final class Engine {
             return
         }
         let next: Lang = current == .ru ? .en : .ru
-        if LayoutSwitcher.select(next) { KeyTranslator.refresh(); onLayoutSwitched?(next) }
-        else { conversionNotice.show(message: "Не удалось переключить раскладку. Включите русскую и английскую раскладки в настройках macOS.") }
+        if !selectLayout(next) { conversionNotice.show(message: "Не удалось переключить раскладку. Включите русскую и английскую раскладки в настройках macOS.") }
+    }
+
+    /// Own completed conversion can change which RU source the next EN→RU
+    /// correction will choose. Update its profile without discarding exact undo.
+    /// External/config notifications outside this synchronous scope still cancel.
+    private func selectLayout(_ language: Lang) -> Bool {
+        selectingLayout = true
+        let selected = LayoutSwitcher.select(language)
+        if selected { KeyTranslator.refresh() }
+        selectingLayout = false
+        if selected { onLayoutSwitched?(language) }
+        return selected
     }
 
     private func requestConversion() {
@@ -534,7 +587,7 @@ public final class Engine {
                 if let expected, !expected.matches(target) { _ = self.core.handle(.reset) }
                 let outcome = self.core.handle(.hotkey(.convert))
                 if outcome.command == .none {
-                    if let word, KeyMap.selectionConversion(word.text).text != word.text {
+                    if let word, KeyMap.selectionConversion(word.text, russianLayout: self.detector.russianLayout).text != word.text {
                         self.replaceSelection(word, permit: permit, ticket: ticket)
                     } else {
                         self.selectionConverter.finish(permit)
@@ -555,6 +608,7 @@ public final class Engine {
                                   ticket: InputFocusGuard.Ticket) {
         _ = core.handle(.reset)
         selectionConverter.replace(selection, permit: permit, typist: typist, replayRoute: ticket.replayRoute,
+            russianLayout: detector.russianLayout,
             failure: { [weak self] reason in
                 guard permit.isAllowed else { return }
                 self?.conversionNotice.show(message: "Текст не изменён: \(reason.message)")
@@ -565,9 +619,7 @@ public final class Engine {
             guard permit.isAllowed else { return }
             _ = self.core.handle(.reset)
             if result == .confirmed {
-                LayoutSwitcher.select(language)
-                KeyTranslator.refresh()
-                self.onLayoutSwitched?(language)
+                _ = self.selectLayout(language)
                 self.sounds?.playCorrection()
             }
         }
@@ -681,7 +733,8 @@ public final class Engine {
     @discardableResult
     private func execute(
         _ outcome: EngineOutcome, stroke: KeyStroke? = nil, prepared: Typist.KeyPress? = nil,
-        conversionPermit: InputFocusGuard.Permit? = nil, conversionSelection: CFRange? = nil, conversionValue: String? = nil
+        conversionPermit: InputFocusGuard.Permit? = nil, conversionSelection: CFRange? = nil, conversionValue: String? = nil,
+        live: Bool = false
     ) -> TapDecision {
         guard case .replaceLast(_, let text, let switchTo) = outcome.command else {
             if let conversionPermit { selectionConverter.finish(conversionPermit) }
@@ -709,8 +762,19 @@ public final class Engine {
                 source = InputFocusGuard.BufferedSource(target: ticket.target, selection: conversionSelection,
                                                         value: conversionValue, permit: conversionPermit)
             } else { source = nil }
-            typist.replaceBuffered(expected: expected, with: text, batch: batch, separator: separator, source: source) { [weak self] result in
+            let receipt: Typist.BufferedReceipt?
+            if live, switchTo == .ru, detector.russianLayout == .pc, KeyTranslator.language == .en {
+                let preparedReceipt = Typist.BufferedReceipt()
+                receipt = preparedReceipt
+                livePunctuation = (batch, preparedReceipt)
+            } else { receipt = nil; livePunctuation = nil }
+            typist.replaceBuffered(expected: expected, with: text, batch: batch, separator: separator, source: source, receipt: receipt) { [weak self] result in
                 guard let self else { return }
+                // The worker can become idle before this main-queue callback
+                // switches the source. Keep its handoff alive until both finish.
+                defer {
+                    if let receipt, self.livePunctuation?.receipt === receipt { self.livePunctuation = nil }
+                }
                 if let conversionPermit { self.selectionConverter.finish(conversionPermit) }
                 guard result == .posted else {
                     // Untouched cancellation may already track the next word.
@@ -723,9 +787,7 @@ public final class Engine {
                     return
                 }
                 if batch.permit.isAllowed, conversionPermit?.isAllowed != false, let lang = switchTo {
-                    LayoutSwitcher.select(lang)
-                    KeyTranslator.refresh()
-                    self.onLayoutSwitched?(lang)
+                    _ = self.selectLayout(lang)
                 }
                 self.playSound(for: outcome)
                 if outcome.excludedWordToPersist != nil { self.config.saveExclusions(self.detector.exclusionList) }
@@ -766,9 +828,7 @@ public final class Engine {
                 return
             }
             if ticket.permit.isAllowed, conversionPermit?.isAllowed != false, let lang = switchTo {
-                LayoutSwitcher.select(lang)
-                KeyTranslator.refresh()
-                self.onLayoutSwitched?(lang)
+                _ = self.selectLayout(lang)
             }
             self.playSound(for: outcome)
             if outcome.excludedWordToPersist != nil {

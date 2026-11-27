@@ -74,9 +74,10 @@ final class SelectionConverter {
 
     func replace(_ selection: Selection, permit: InputFocusGuard.Permit,
                  typist: Typist, replayRoute: InputFocusGuard.ReplayRoute,
+                 russianLayout: RussianLayout = .standard,
                  failure: @escaping (InputFocusGuard.ReplacementFailure) -> Void = { _ in },
                  completion: @escaping (InputFocusGuard.ReplacementResult, Lang) -> Void) {
-        let converted = KeyMap.selectionConversion(selection.text)
+        let converted = KeyMap.selectionConversion(selection.text, russianLayout: russianLayout)
         typist.enqueue {
             var reason: InputFocusGuard.ReplacementFailure?
             let completed = selection.target.replace(range: selection.range,

@@ -213,6 +213,24 @@ func option(_ engine: Engine) {
  }
 }
 
+if ProcessInfo.processInfo.environment["MLS_NEXT_REPAIR"] == "punctuation" {
+ require(startsEnglish, "punctuation fixture uses enabled ABC")
+ let engine=fixture(unicode:false, chromium:true)
+ typeSource(engine)
+ require(physical(engine,code:44,flags:.maskShift) == .pass,"Shift slash reaches owned editor")
+ require(currentFixture.editor.string == "ghbdtn?", "literal ABC source before boundary")
+ require(physical(engine,code:49) == .suppress,"Russian word correction owns Space")
+ drain()
+ require(currentFixture.editor.string == "привет, ","Russian PC Shift slash is comma after auto Space")
+ require(currentFixture.editor.selectedRange() == NSRange(location:8,length:0),"corrected caret after one Space")
+ engine.stop(); drain()
+ print("PASS: Russian PC physical Shift slash through EventTap/Engine/Typist")
+ testRussianPunctuation()
+ testMultiSourceUndo()
+ testQueuedLivePunctuation()
+ exit(0)
+}
+
 if ProcessInfo.processInfo.environment["MLS_NEXT_REPAIR"] == "replacement-diagnostic" {
  let e=fixture(unicode:true, configure: { $0.autoSwitch=false })
  currentFixture.unavailableField=false

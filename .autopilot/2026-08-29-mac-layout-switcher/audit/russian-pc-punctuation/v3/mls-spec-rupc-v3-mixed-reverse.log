@@ -1,0 +1,2 @@
+standard replaceLast(len: 6, with: "hello?", switchTo: Optional(SwitcherCore.Lang.en))
+pc replaceLast(len: 6, with: "hello?", switchTo: Optional(SwitcherCore.Lang.en))

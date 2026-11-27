@@ -99,8 +99,15 @@ public final class Typist {
     /// Unlike AX ReplacementResult, `posted` means submission only, never readback.
     enum BufferedResult { case posted, untouched, interrupted }
 
+    /// Written/read only on this Typist's serial queue. A held punctuation key
+    /// may follow the corrected layout only after its exact predecessor posted.
+    final class BufferedReceipt {
+        fileprivate var posted = false
+    }
+
     func replaceBuffered(expected: String, with text: String, batch: TrackedInputBatch,
                          separator: KeyPress?, source: InputFocusGuard.BufferedSource? = nil,
+                         receipt: BufferedReceipt? = nil,
                          completion: @escaping (BufferedResult) -> Void) {
         enqueue {
             var result = BufferedResult.untouched
@@ -126,6 +133,7 @@ public final class Typist {
                 }
             }
             if result != .posted { batch.reject(interrupted: result == .interrupted) }
+            receipt?.posted = result == .posted
             var withheld: String?
             if let separator {
                 if batch.canReplay { self.postPair(separator) }
@@ -139,13 +147,15 @@ public final class Typist {
         }
     }
 
-    func send(_ press: KeyPress, batch: TrackedInputBatch) {
+    func send(_ press: KeyPress, batch: TrackedInputBatch,
+              afterReplacement: (press: KeyPress, receipt: BufferedReceipt)? = nil) {
         enqueue {
             guard batch.canReplay else {
                 DispatchQueue.main.async { [weak self] in self?.onWithheldInput?(press.recoveryText) }
                 return
             }
-            self.postPair(press)
+            if let alternate = afterReplacement, alternate.receipt.posted { self.postPair(alternate.press) }
+            else { self.postPair(press) }
         }
     }
 

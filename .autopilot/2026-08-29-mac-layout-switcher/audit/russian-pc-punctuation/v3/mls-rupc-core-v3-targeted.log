@@ -1,0 +1,35 @@
+[0/1] Planning build
+Building for debugging...
+[0/6] Write sources
+[1/6] Write swift-version--23A62BF5FB5B888A.txt
+[3/8] Emitting module SwitcherCore
+[4/8] Compiling SwitcherCore Detector.swift
+[5/9] Write Objects.LinkFileList
+[7/9] Linking MacLayoutSwitcher
+[8/9] Linking MacLayoutSwitcherPackageTests.xctest
+Build complete! (1.29s)
+Test Suite 'Selected tests' started at 2026-11-27 11:47:45.584
+Test Suite 'RussianPunctuationTests' started at 2026-11-27 11:47:45.586
+Test Case 'RussianPunctuationTests.testBoundaryKeepsSeparatorsAndUndoRestoresExactSource' started at 2026-11-27 11:47:45.586
+Test Case 'RussianPunctuationTests.testBoundaryKeepsSeparatorsAndUndoRestoresExactSource' passed (0.309 seconds)
+Test Case 'RussianPunctuationTests.testCorrectWordsTechnicalTokensAndPunctuationCannotTriggerCorrection' started at 2026-11-27 11:47:45.895
+Test Case 'RussianPunctuationTests.testCorrectWordsTechnicalTokensAndPunctuationCannotTriggerCorrection' passed (0.102 seconds)
+Test Case 'RussianPunctuationTests.testDefaultAndOrdinaryRussianKeepTheirExistingQuestionMark' started at 2026-11-27 11:47:45.997
+Test Case 'RussianPunctuationTests.testDefaultAndOrdinaryRussianKeepTheirExistingQuestionMark' passed (0.101 seconds)
+Test Case 'RussianPunctuationTests.testExplicitSelectionMapsNativeSymbolPairsInBothDirections' started at 2026-11-27 11:47:46.097
+Test Case 'RussianPunctuationTests.testExplicitSelectionMapsNativeSymbolPairsInBothDirections' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testLiveConversionAndBoundaryDoNotCorrectTheSameWordTwice' started at 2026-11-27 11:47:46.098
+Test Case 'RussianPunctuationTests.testLiveConversionAndBoundaryDoNotCorrectTheSameWordTwice' passed (0.001 seconds)
+Test Case 'RussianPunctuationTests.testManualOptionBeforeAndAfterBoundaryUsesSameProfile' started at 2026-11-27 11:47:46.098
+Test Case 'RussianPunctuationTests.testManualOptionBeforeAndAfterBoundaryUsesSameProfile' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation' started at 2026-11-27 11:47:46.098
+Test Case 'RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testRussianPCCorrectionUsesPhysicalPunctuationOnlyAfterLanguageDecision' started at 2026-11-27 11:47:46.099
+Test Case 'RussianPunctuationTests.testRussianPCCorrectionUsesPhysicalPunctuationOnlyAfterLanguageDecision' passed (0.001 seconds)
+Test Suite 'RussianPunctuationTests' passed at 2026-11-27 11:47:46.100
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.513 (0.513) seconds
+Test Suite 'Selected tests' passed at 2026-11-27 11:47:46.100
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.513 (0.513) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

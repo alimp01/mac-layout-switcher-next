@@ -15,7 +15,7 @@ from pathlib import Path
 root, engine, dest = map(Path, sys.argv[1:])
 files = ['System/KeyboardEnvironment.swift', 'System/TrackedInputBatch.swift', 'Engine.swift', 'Config.swift', 'System/InputFocusGuard.swift', 'System/Typist.swift',
  'System/SelectionConverter.swift', 'System/SecureInput.swift', 'System/FrontApp.swift',
- 'System/EventTap.swift', 'System/KeyTranslator.swift', 'System/KeyStroke.swift',
+ 'System/EventTap.swift', 'System/KeyTranslator.swift', 'System/KeyStroke.swift', 'System/LayoutSwitcher.swift',
  'Speech/DictationTarget.swift', 'Speech/DictationCoordinator.swift', 'Speech/DictationRecorder.swift',
  'System/SpeechModelStore.swift', 'System/SpeechRecognitionProcess.swift',
  'UI/DictationPanel.swift', 'UI/ConversionNotice.swift', 'UI/Sounds.swift']
@@ -32,8 +32,9 @@ for name in files:
         source = exact(source, 'NSWorkspace.shared.frontmostApplication?.processIdentifier', 'Optional(harnessFrontPID)')
         source = exact(source, 'tap.start {', 'tap.installProbeHandler {')
         source = exact(source, 'ConversionNotice()', 'ConversionNotice(presentsWindow: false)')
+        source = exact(source, 'Typist.makeUnicodePress(target)', '(harnessPunctuationAllocationFails ? nil : Typist.makeUnicodePress(target))')
         source = exact(source, '    private func isExcludedApp() -> Bool {',
-          '    func probeEvent(_ event: CGEvent) -> TapDecision { tap.process(type: event.type, event: event) }\n    var probeFocusReady: Bool { inputFocus.ticket != nil }\n    var probeProtectedField: Bool { inputFocus.isProtectedField }\n\n    private func isExcludedApp() -> Bool {')
+          '    func probeEvent(_ event: CGEvent) -> TapDecision { tap.process(type: event.type, event: event) }\n    var probeKeyboardBusy: Bool { typist.isBusy }\n    var probeFocusReady: Bool { inputFocus.ticket != nil }\n    var probeProtectedField: Bool { inputFocus.isProtectedField }\n\n    private func isExcludedApp() -> Bool {')
     elif name == 'System/KeyboardEnvironment.swift':
         source = exact(source, 'NSWorkspace.shared.frontmostApplication?.processIdentifier', 'Optional(harnessFrontPID)')
         source = exact(source, 'Self.isChromium(pid: nextPID, bundleID: nextBundle)', 'currentFixture.chromium')
@@ -51,6 +52,12 @@ for name in files:
           '    func process(type: CGEventType, event: CGEvent) -> TapDecision {')
         source = exact(source, '    public init() {}',
           '    public init() {}\n    func installProbeHandler(handler: @escaping (KeyStroke) -> TapDecision) -> Bool { self.handler = handler; return true }')
+    elif name == 'System/LayoutSwitcher.swift':
+        # Real source classification/choice and profile; only OS selection and
+        # the current source/list reads are isolated from the user's desktop.
+        source = exact(source, 'TISCopyCurrentKeyboardInputSource()', 'harnessCopyProfileInputSource()', 2)
+        source = exact(source, 'TISSelectInputSource(source)', 'harnessSelectProfileInputSource(source)')
+        source = exact(source, 'TISCreateInputSourceList(nil, false)', 'harnessCreateProfileInputSourceList()', 2)
     elif name == 'System/KeyTranslator.swift':
         # Retain native translation, but freeze the read-only TIS input for the
         # fixture so concurrent user layout changes cannot change its source.
@@ -72,15 +79,16 @@ for path in sorted(p for p in (root/'Sources/SwitcherCore').rglob('*') if p.is_f
 shutil.copy(Path.cwd()/'tools/keyboard-harness/next-engine.swift', dest/'main.swift')
 shutil.copy(Path.cwd()/'tools/keyboard-harness/engine-boundary.swift', dest/'boundary.swift')
 shutil.copy(Path.cwd()/'tools/keyboard-harness/physical-input.swift', dest/'physical-input.swift')
+shutil.copy(Path.cwd()/'tools/keyboard-harness/russian-punctuation.swift', dest/'russian-punctuation.swift')
 (dest/'source-provenance.json').write_text(json.dumps(records, indent=2)+'\n')
 (dest/'seams.patch').write_text(''.join(patch))
 PY
 swiftc -emit-library -emit-module -module-name SwitcherCore "$engine_probe_dir"/SwitcherCore/*.swift -o "$engine_probe_dir/libSwitcherCore.dylib" -emit-module-path "$engine_probe_dir/SwitcherCore.swiftmodule"
-swiftc -I "$engine_probe_dir" -L "$engine_probe_dir" -lSwitcherCore -Xlinker -rpath -Xlinker "$engine_probe_dir" "$engine_probe_dir"/*.swift -o "$engine_probe_dir/test-engine"
+swiftc -D MLS_NATIVE_LAYOUT_PROFILE -I "$engine_probe_dir" -L "$engine_probe_dir" -lSwitcherCore -Xlinker -rpath -Xlinker "$engine_probe_dir" "$engine_probe_dir"/*.swift -o "$engine_probe_dir/test-engine"
 engine_test_status=0
 "$engine_probe_dir/test-engine" > "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?
 if [[ "$engine_test_status" == "0" && -z "${MLS_NEXT_REPAIR:-}" ]]; then
-    for repair in replacement-diagnostic option option-guards option-cancel option-interrupted-input manual snippet protected; do
+    for repair in replacement-diagnostic option option-guards option-cancel option-interrupted-input manual snippet protected punctuation; do
         MLS_NEXT_REPAIR="$repair" "$engine_probe_dir/test-engine" >> "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?
     done
     MLS_NEXT_REPAIR=option MLS_FIXTURE_INPUT_SOURCE_ID=com.apple.keylayout.RussianWin "$engine_probe_dir/test-engine" >> "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?

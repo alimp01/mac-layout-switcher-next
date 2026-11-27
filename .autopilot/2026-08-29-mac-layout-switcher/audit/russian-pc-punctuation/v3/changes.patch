@@ -1,0 +1,1132 @@
+diff --git a/Sources/MacLayoutSwitcher/Engine.swift b/Sources/MacLayoutSwitcher/Engine.swift
+index 8875a58..a2c99e7 100644
+--- a/Sources/MacLayoutSwitcher/Engine.swift
++++ b/Sources/MacLayoutSwitcher/Engine.swift
+@@ -26,6 +26,8 @@ public final class Engine {
+     private lazy var conversionNotice = ConversionNotice()
+     private var queuedNavigation = false
+     private var trackedBatch: TrackedInputBatch?
++    private var selectingLayout = false
++    private var livePunctuation: (batch: TrackedInputBatch, receipt: Typist.BufferedReceipt)?
+     private var inputApplicationPID: pid_t?
+     private var inputSequence: UInt64 = 0
+     let dictation = DictationCoordinator()
+@@ -109,6 +111,7 @@ public final class Engine {
+         environment.onChange = { [weak self] in self?.inputFocus.invalidate() }
+         inputFocus.onChange = { [weak self] in
+             self?.selectionConverter.cancel()
++            self?.livePunctuation = nil
+             self?.core.resetTrackingPreservingCaretJump()
+             self?.queuedNavigation = false
+         }
+@@ -118,7 +121,9 @@ public final class Engine {
+         }
+         inputFocus.shouldSample = { [weak self] in self?.typist.isBusy == false && self?.selectionConverter.isPending == false }
+         typist.onIdle = { [weak self] in
+-            guard let self, !self.typist.isBusy else { return }
++            // An older idle callback must not retire a newer live handoff whose
++            // exact completion has yet to update the selected input source.
++            guard let self, !self.typist.isBusy, self.livePunctuation == nil else { return }
+             self.trackedBatch = nil
+             if self.queuedNavigation { self.inputFocus.invalidate() }
+             else { self.inputFocus.finishBatch() }
+@@ -138,7 +143,15 @@ public final class Engine {
+     @discardableResult
+     public func start() -> Bool {
+         resetPhysicalInputState()
++        KeyTranslator.onRussianLayoutChanged = { [weak self] profile in
++            guard let self else { return }
++            self.detector.russianLayout = profile
++            // A changed destination profile revokes queued text authority.
++            // Our own ABC ↔ Russian switch keeps the same profile and undo.
++            if !self.selectingLayout { self.inputFocus.invalidate() }
++        }
+         KeyTranslator.start()
++        detector.russianLayout = KeyTranslator.russianLayout
+         Typist.warmUp()
+         environment.start()
+         let started = tap.start { [weak self] stroke in
+@@ -155,6 +168,7 @@ public final class Engine {
+ 
+     /// Останавливает перехват.
+     public func stop() {
++        KeyTranslator.onRussianLayoutChanged = nil
+         dictation.paused = true
+         dictation.cancel()
+         resetPhysicalInputState()
+@@ -167,6 +181,7 @@ public final class Engine {
+     /// Tap suspension and shortcut recording can hide any corresponding key-up.
+     /// No ownership or modifier-tap state may survive those boundaries.
+     private func resetPhysicalInputState() {
++        livePunctuation = nil
+         selectionConverter.cancel()
+         dictationGesture.reset()
+         dictationRequested = false
+@@ -353,6 +368,7 @@ public final class Engine {
+                let event = Self.textEditingRepeat(for: stroke),
+                let replay = Self.replayPress(for: stroke, events: [event]) {
+                 _ = core.handle(.reset)
++                livePunctuation = nil
+                 let navigates = Self.isNavigationBoundary(event)
+                 replayPhysical(replay, navigates: navigates)
+                 if navigates { queuedNavigation = true }
+@@ -369,7 +385,9 @@ public final class Engine {
+             // очередью ПОСЛЕ синтетики; ядро получает его прямо сейчас, чтобы
+             // порядок решений совпадал с порядком доставки. Не смогли создать
+             // событие для переигрывания — ведём себя как в спокойном режиме.
+-            if typist.isBusy, trackedBatch?.permit.isAllowed == true || inputFocus.ticket != nil, let replay = Self.replayPress(for: stroke, events: events) {
++            if typist.isBusy || livePunctuation != nil,
++               trackedBatch?.permit.isAllowed == true || inputFocus.ticket != nil,
++               let replay = Self.replayPress(for: stroke, events: events) {
+                 let navigates = events.contains(where: Self.isNavigationBoundary)
+                 if queuedNavigation {
+                     _ = core.handle(.reset)
+@@ -377,8 +395,12 @@ public final class Engine {
+                     suppressedKeyUps.insert(stroke.keyCode)
+                     return .suppress
+                 }
++                // Prebuild the alternative before telling Core it was typed.
++                // The queue retains raw input unless this live correction posts.
++                let punctuation = queuedLivePunctuation(events: events, flags: stroke.flags)
++                let dispatchedEvents = punctuation.map { [InputEvent.char($0.character)] } ?? events
+                 var consumed = false
+-                for event in events {
++                for event in dispatchedEvents {
+                     // Разделитель на границе: если ядро исправляет слово, execute
+                     // поставит перепечатку и затем этот же `replay` как досылку.
+                     if dispatch(event, stroke: stroke, prepared: replay) == .suppress {
+@@ -386,13 +408,15 @@ public final class Engine {
+                     }
+                 }
+                 if !consumed {
+-                    replayPhysical(replay, navigates: navigates)
++                    replayPhysical(replay, navigates: navigates, afterReplacement: punctuation.map { ($0.press, $0.receipt) })
+                 }
+                 if navigates { queuedNavigation = true }
+                 suppressedKeyUps.insert(stroke.keyCode)
+                 return .suppress
+             }
+ 
++            livePunctuation = nil
++
+             var decision = TapDecision.pass
+             for event in events {
+                 if dispatch(event, stroke: stroke) == .suppress {
+@@ -408,11 +432,29 @@ public final class Engine {
+         }
+     }
+ 
+-    private func replayPhysical(_ press: Typist.KeyPress, navigates: Bool) {
+-        if let batch = trackedBatch, batch.permit.isAllowed { typist.send(press, batch: batch) }
++    private func replayPhysical(_ press: Typist.KeyPress, navigates: Bool,
++                                afterReplacement: (press: Typist.KeyPress, receipt: Typist.BufferedReceipt)? = nil) {
++        if let batch = trackedBatch, batch.permit.isAllowed { typist.send(press, batch: batch, afterReplacement: afterReplacement) }
+         else { typist.send(press, ticket: inputFocus.ticket, navigates: navigates) }
+     }
+ 
++    private func queuedLivePunctuation(events: [InputEvent], flags: CGEventFlags)
++        -> (character: Character, press: Typist.KeyPress, receipt: Typist.BufferedReceipt)? {
++        guard let pending = livePunctuation else { return nil }
++        guard pending.batch === trackedBatch, KeyTranslator.language == .en,
++              detector.russianLayout == .pc,
++              flags.intersection([.maskAlternate, .maskControl, .maskCommand]).isEmpty,
++              events.count == 1, case .char(let character) = events[0],
++              !character.isLetter, !character.isNumber else { livePunctuation = nil; return nil }
++        let mapped = KeyMap.convert(String(character), to: .ru, russianLayout: .pc)
++        guard mapped.count == 1, let target = mapped.first, !target.isLetter, !target.isNumber else {
++            livePunctuation = nil; return nil
++        }
++        guard target != character else { return nil }
++        guard let press = Typist.makeUnicodePress(target) else { livePunctuation = nil; return nil }
++        return (target, press, pending.receipt)
++    }
++
+     private static func isNavigationBoundary(_ event: InputEvent) -> Bool {
+         if case .boundary(let separator) = event { return separator != " " }
+         return false
+@@ -480,7 +522,7 @@ public final class Engine {
+                   !self.environment.secure, !self.inputFocus.isProtectedField, !self.environment.chromium, !self.isRecordingHotkey,
+                   !self.dictation.isActive, !self.dictationRequested,
+                   self.physicalFlags.intersection([.maskShift, .maskAlternate, .maskCommand, .maskControl]).isEmpty else { return }
+-            self.execute(self.core.liveCorrection())
++            self.execute(self.core.liveCorrection(), live: true)
+         }
+     }
+ 
+@@ -491,8 +533,19 @@ public final class Engine {
+             return
+         }
+         let next: Lang = current == .ru ? .en : .ru
+-        if LayoutSwitcher.select(next) { KeyTranslator.refresh(); onLayoutSwitched?(next) }
+-        else { conversionNotice.show(message: "Не удалось переключить раскладку. Включите русскую и английскую раскладки в настройках macOS.") }
++        if !selectLayout(next) { conversionNotice.show(message: "Не удалось переключить раскладку. Включите русскую и английскую раскладки в настройках macOS.") }
++    }
++
++    /// Own completed conversion can change which RU source the next EN→RU
++    /// correction will choose. Update its profile without discarding exact undo.
++    /// External/config notifications outside this synchronous scope still cancel.
++    private func selectLayout(_ language: Lang) -> Bool {
++        selectingLayout = true
++        let selected = LayoutSwitcher.select(language)
++        if selected { KeyTranslator.refresh() }
++        selectingLayout = false
++        if selected { onLayoutSwitched?(language) }
++        return selected
+     }
+ 
+     private func requestConversion() {
+@@ -534,7 +587,7 @@ public final class Engine {
+                 if let expected, !expected.matches(target) { _ = self.core.handle(.reset) }
+                 let outcome = self.core.handle(.hotkey(.convert))
+                 if outcome.command == .none {
+-                    if let word, KeyMap.selectionConversion(word.text).text != word.text {
++                    if let word, KeyMap.selectionConversion(word.text, russianLayout: self.detector.russianLayout).text != word.text {
+                         self.replaceSelection(word, permit: permit, ticket: ticket)
+                     } else {
+                         self.selectionConverter.finish(permit)
+@@ -555,6 +608,7 @@ public final class Engine {
+                                   ticket: InputFocusGuard.Ticket) {
+         _ = core.handle(.reset)
+         selectionConverter.replace(selection, permit: permit, typist: typist, replayRoute: ticket.replayRoute,
++            russianLayout: detector.russianLayout,
+             failure: { [weak self] reason in
+                 guard permit.isAllowed else { return }
+                 self?.conversionNotice.show(message: "Текст не изменён: \(reason.message)")
+@@ -565,9 +619,7 @@ public final class Engine {
+             guard permit.isAllowed else { return }
+             _ = self.core.handle(.reset)
+             if result == .confirmed {
+-                LayoutSwitcher.select(language)
+-                KeyTranslator.refresh()
+-                self.onLayoutSwitched?(language)
++                _ = self.selectLayout(language)
+                 self.sounds?.playCorrection()
+             }
+         }
+@@ -681,7 +733,8 @@ public final class Engine {
+     @discardableResult
+     private func execute(
+         _ outcome: EngineOutcome, stroke: KeyStroke? = nil, prepared: Typist.KeyPress? = nil,
+-        conversionPermit: InputFocusGuard.Permit? = nil, conversionSelection: CFRange? = nil, conversionValue: String? = nil
++        conversionPermit: InputFocusGuard.Permit? = nil, conversionSelection: CFRange? = nil, conversionValue: String? = nil,
++        live: Bool = false
+     ) -> TapDecision {
+         guard case .replaceLast(_, let text, let switchTo) = outcome.command else {
+             if let conversionPermit { selectionConverter.finish(conversionPermit) }
+@@ -709,8 +762,19 @@ public final class Engine {
+                 source = InputFocusGuard.BufferedSource(target: ticket.target, selection: conversionSelection,
+                                                         value: conversionValue, permit: conversionPermit)
+             } else { source = nil }
+-            typist.replaceBuffered(expected: expected, with: text, batch: batch, separator: separator, source: source) { [weak self] result in
++            let receipt: Typist.BufferedReceipt?
++            if live, switchTo == .ru, detector.russianLayout == .pc, KeyTranslator.language == .en {
++                let preparedReceipt = Typist.BufferedReceipt()
++                receipt = preparedReceipt
++                livePunctuation = (batch, preparedReceipt)
++            } else { receipt = nil; livePunctuation = nil }
++            typist.replaceBuffered(expected: expected, with: text, batch: batch, separator: separator, source: source, receipt: receipt) { [weak self] result in
+                 guard let self else { return }
++                // The worker can become idle before this main-queue callback
++                // switches the source. Keep its handoff alive until both finish.
++                defer {
++                    if let receipt, self.livePunctuation?.receipt === receipt { self.livePunctuation = nil }
++                }
+                 if let conversionPermit { self.selectionConverter.finish(conversionPermit) }
+                 guard result == .posted else {
+                     // Untouched cancellation may already track the next word.
+@@ -723,9 +787,7 @@ public final class Engine {
+                     return
+                 }
+                 if batch.permit.isAllowed, conversionPermit?.isAllowed != false, let lang = switchTo {
+-                    LayoutSwitcher.select(lang)
+-                    KeyTranslator.refresh()
+-                    self.onLayoutSwitched?(lang)
++                    _ = self.selectLayout(lang)
+                 }
+                 self.playSound(for: outcome)
+                 if outcome.excludedWordToPersist != nil { self.config.saveExclusions(self.detector.exclusionList) }
+@@ -766,9 +828,7 @@ public final class Engine {
+                 return
+             }
+             if ticket.permit.isAllowed, conversionPermit?.isAllowed != false, let lang = switchTo {
+-                LayoutSwitcher.select(lang)
+-                KeyTranslator.refresh()
+-                self.onLayoutSwitched?(lang)
++                _ = self.selectLayout(lang)
+             }
+             self.playSound(for: outcome)
+             if outcome.excludedWordToPersist != nil {
+diff --git a/Sources/MacLayoutSwitcher/System/KeyTranslator.swift b/Sources/MacLayoutSwitcher/System/KeyTranslator.swift
+index 9963ef7..2a35fbe 100644
+--- a/Sources/MacLayoutSwitcher/System/KeyTranslator.swift
++++ b/Sources/MacLayoutSwitcher/System/KeyTranslator.swift
+@@ -2,6 +2,7 @@
+ #if os(macOS)
+ import Foundation
+ import Carbon.HIToolbox
++import SwitcherCore
+ 
+ /// Перевод «код клавиши → символ» по активной раскладке через UCKeyTranslate
+ /// (CarbonCore/UnicodeUtilities) — никакой зашитой таблицы под конкретную
+@@ -15,6 +16,10 @@ enum KeyTranslator {
+     private static var cachedLayoutData: Data?
+     private static var keyboardType: UInt32 = 0
+     private static var observer: NSObjectProtocol?
++    private static var enabledObserver: NSObjectProtocol?
++    private(set) static var russianLayout: RussianLayout = .standard
++    private(set) static var language: Lang?
++    static var onRussianLayoutChanged: ((RussianLayout) -> Void)?
+ 
+     /// Warm before installing the tap. TIS never runs from characters().
+     static func start() {
+@@ -24,10 +29,21 @@ enum KeyTranslator {
+                 forName: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
+                 object: nil, queue: .main) { _ in refresh() }
+         }
++        if enabledObserver == nil {
++            enabledObserver = DistributedNotificationCenter.default().addObserver(
++                forName: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String),
++                object: nil, queue: .main) { _ in refresh() }
++        }
+     }
+     static func refresh() {
+         cachedLayoutData = currentLayoutData()
+         keyboardType = UInt32(LMGetKbdType())
++        language = LayoutSwitcher.current()
++        let profile = LayoutSwitcher.russianLayout()
++        if profile != russianLayout {
++            russianLayout = profile
++            onRussianLayoutChanged?(profile)
++        }
+     }
+ 
+ 
+diff --git a/Sources/MacLayoutSwitcher/System/LayoutSwitcher.swift b/Sources/MacLayoutSwitcher/System/LayoutSwitcher.swift
+index 3fa1b0c..aa882ac 100644
+--- a/Sources/MacLayoutSwitcher/System/LayoutSwitcher.swift
++++ b/Sources/MacLayoutSwitcher/System/LayoutSwitcher.swift
+@@ -31,10 +31,29 @@ public enum LayoutSwitcher {
+     @discardableResult
+     public static func select(_ lang: Lang) -> Bool {
+         if current() == lang { return true }
+-        guard let source = findSource(for: lang) else { return false }
++        guard let source = destination(for: lang) else { return false }
+         return TISSelectInputSource(source) == noErr
+     }
+ 
++    /// Call outside EventTap. Use precisely the destination select() would use,
++    /// including its no-op for an already active Russian source. Other source
++    /// pairs retain the established conversion behavior.
++    static func russianLayout() -> RussianLayout {
++        guard let russian = destination(for: .ru),
++              stringProperty(russian, kTISPropertyInputSourceID) == "com.apple.keylayout.RussianWin",
++              let english = destination(for: .en),
++              let englishID = stringProperty(english, kTISPropertyInputSourceID),
++              ["com.apple.keylayout.ABC", "com.apple.keylayout.US"].contains(englishID)
++        else { return .standard }
++        return .pc
++    }
++
++    private static func destination(for lang: Lang) -> TISInputSource? {
++        if let current = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
++           classify(current) == lang, isSelectableKeyboardSource(current) { return current }
++        return findSource(for: lang)
++    }
++
+     // MARK: - Внутренности TIS
+ 
+     /// Первый включённый клавиатурный источник нужного языка.
+diff --git a/Sources/MacLayoutSwitcher/System/SelectionConverter.swift b/Sources/MacLayoutSwitcher/System/SelectionConverter.swift
+index 1c10fc0..ddd9db0 100644
+--- a/Sources/MacLayoutSwitcher/System/SelectionConverter.swift
++++ b/Sources/MacLayoutSwitcher/System/SelectionConverter.swift
+@@ -74,9 +74,10 @@ final class SelectionConverter {
+ 
+     func replace(_ selection: Selection, permit: InputFocusGuard.Permit,
+                  typist: Typist, replayRoute: InputFocusGuard.ReplayRoute,
++                 russianLayout: RussianLayout = .standard,
+                  failure: @escaping (InputFocusGuard.ReplacementFailure) -> Void = { _ in },
+                  completion: @escaping (InputFocusGuard.ReplacementResult, Lang) -> Void) {
+-        let converted = KeyMap.selectionConversion(selection.text)
++        let converted = KeyMap.selectionConversion(selection.text, russianLayout: russianLayout)
+         typist.enqueue {
+             var reason: InputFocusGuard.ReplacementFailure?
+             let completed = selection.target.replace(range: selection.range,
+diff --git a/Sources/MacLayoutSwitcher/System/Typist.swift b/Sources/MacLayoutSwitcher/System/Typist.swift
+index 869ad9b..b77d9a9 100644
+--- a/Sources/MacLayoutSwitcher/System/Typist.swift
++++ b/Sources/MacLayoutSwitcher/System/Typist.swift
+@@ -99,8 +99,15 @@ public final class Typist {
+     /// Unlike AX ReplacementResult, `posted` means submission only, never readback.
+     enum BufferedResult { case posted, untouched, interrupted }
+ 
++    /// Written/read only on this Typist's serial queue. A held punctuation key
++    /// may follow the corrected layout only after its exact predecessor posted.
++    final class BufferedReceipt {
++        fileprivate var posted = false
++    }
++
+     func replaceBuffered(expected: String, with text: String, batch: TrackedInputBatch,
+                          separator: KeyPress?, source: InputFocusGuard.BufferedSource? = nil,
++                         receipt: BufferedReceipt? = nil,
+                          completion: @escaping (BufferedResult) -> Void) {
+         enqueue {
+             var result = BufferedResult.untouched
+@@ -126,6 +133,7 @@ public final class Typist {
+                 }
+             }
+             if result != .posted { batch.reject(interrupted: result == .interrupted) }
++            receipt?.posted = result == .posted
+             var withheld: String?
+             if let separator {
+                 if batch.canReplay { self.postPair(separator) }
+@@ -139,13 +147,15 @@ public final class Typist {
+         }
+     }
+ 
+-    func send(_ press: KeyPress, batch: TrackedInputBatch) {
++    func send(_ press: KeyPress, batch: TrackedInputBatch,
++              afterReplacement: (press: KeyPress, receipt: BufferedReceipt)? = nil) {
+         enqueue {
+             guard batch.canReplay else {
+                 DispatchQueue.main.async { [weak self] in self?.onWithheldInput?(press.recoveryText) }
+                 return
+             }
+-            self.postPair(press)
++            if let alternate = afterReplacement, alternate.receipt.posted { self.postPair(alternate.press) }
++            else { self.postPair(press) }
+         }
+     }
+ 
+diff --git a/Sources/SwitcherCore/Detector.swift b/Sources/SwitcherCore/Detector.swift
+index e5beefa..19a9f09 100644
+--- a/Sources/SwitcherCore/Detector.swift
++++ b/Sources/SwitcherCore/Detector.swift
+@@ -11,6 +11,8 @@ public enum Verdict: Equatable, Sendable {
+ /// Construct before installing input callbacks: initialization reads all four JSON files.
+ /// Calls and exclusions belong to the owning engine's serial context, as before.
+ public final class Detector {
++    /// Prepared by the platform before input handling; no system work in Core.
++    public var russianLayout: RussianLayout = .standard
+     private let data: LayoutData
+     private var exclusions: Set<String> = []
+     private var previousWord: String?
+@@ -108,11 +110,14 @@ public final class Detector {
+     /// Boundary conversion retains punctuation unless it is part of a known RU word.
+     public func convertedText(for word: String, to language: Lang) -> String {
+         guard isReady else { return word }
+-        if word.hasCyrillic && word.hasLatinLetter {
+-            return Keymap.convert(word, toCyrillic: language == .ru)
++        let table = KeyMap.table(to: language, russianLayout: russianLayout)
++        if language == .ru, word.hasCyrillic && word.hasLatinLetter {
++            return Keymap.convert(word, toCyrillic: language == .ru, table: table)
+         }
++        // Mixed reverse rescue has the same semantic trailing punctuation as
++        // every other automatic RU→EN correction; manual conversion is physical.
+         return Keymap.smartConvert(word, toCyrillic: language == .ru,
+-                                  isValidTarget: { self.data.wordsRu.contains($0) })
++                                  isValidTarget: { self.data.wordsRu.contains($0) }, table: table)
+     }
+ 
+     /// nil asks the live caller to wait: a final '.', ',' or ';' may be a letter in
+@@ -120,7 +125,8 @@ public final class Detector {
+     public func liveConvertedText(for word: String, to language: Lang) -> String? {
+         guard isReady else { return nil }
+         return Keymap.liveConvert(word, toCyrillic: language == .ru,
+-                                 isValidTarget: { self.data.wordsRu.contains($0) })
++                                 isValidTarget: { self.data.wordsRu.contains($0) },
++                                 table: KeyMap.table(to: language, russianLayout: russianLayout))
+     }
+ 
+     private var exceptionSnapshot: LayoutExceptions { LayoutExceptions(ignored: exclusions) }
+diff --git a/Sources/SwitcherCore/EngineCore.swift b/Sources/SwitcherCore/EngineCore.swift
+index a99ac29..1065840 100644
+--- a/Sources/SwitcherCore/EngineCore.swift
++++ b/Sources/SwitcherCore/EngineCore.swift
+@@ -428,7 +428,7 @@ public final class EngineCore {
+         if !buffer.word.isEmpty {
+             let word = buffer.word
+             let target = Self.conversionTarget(for: word)
+-            let converted = KeyMap.convert(word, to: target)
++            let converted = KeyMap.convert(word, to: target, russianLayout: detector.russianLayout)
+             setBuffer(to: converted)
+             manuallyCorrectedWord = true
+             lastRegion = nil
+@@ -439,7 +439,7 @@ public final class EngineCore {
+         // Иначе — последнее завершённое слово вместе с его разделителем.
+         if let region = lastRegion, !region.word.isEmpty {
+             let target = Self.conversionTarget(for: region.word)
+-            let converted = KeyMap.convert(region.word, to: target)
++            let converted = KeyMap.convert(region.word, to: target, russianLayout: detector.russianLayout)
+             lastRegion = Region(word: converted, separator: region.separator)
+             return EngineOutcome(command: .replaceLast(
+                 len: region.word.count + region.separator.count,
+diff --git a/Sources/SwitcherCore/KeyMap.swift b/Sources/SwitcherCore/KeyMap.swift
+index 5a211cc..e755f33 100644
+--- a/Sources/SwitcherCore/KeyMap.swift
++++ b/Sources/SwitcherCore/KeyMap.swift
+@@ -1,5 +1,12 @@
+ /// Конвертация строк между раскладками ЙЦУКЕН и QWERTY
+ /// (по физическим клавишам ANSI-клавиатуры).
++public enum RussianLayout: Equatable, Sendable {
++    /// Existing Apple Russian/default conversion behavior.
++    case standard
++    /// com.apple.keylayout.RussianWin (Русская — ПК), paired with ABC/QWERTY.
++    case pc
++}
++
+ public enum KeyMap {
+     /// QWERTY → ЙЦУКЕН, строчные буквы (ряд за рядом ANSI-клавиатуры).
+     private static let enToRuLower: [Character: Character] = [
+@@ -40,18 +47,31 @@ public enum KeyMap {
+     private static let ruToEn: [Character: Character] =
+         Dictionary(uniqueKeysWithValues: enToRu.map { ($1, $0) })
+ 
++    // Symbol-to-symbol differences from the native ABC/RussianWin uchr tables.
++    // Leave the established letter mapping alone, including ISO ё/Ё behavior.
++    private static let pcEnToRu: [Character: Character] = enToRu.merging([
++        "/": ".", "?": ",", "@": "\"", "#": "№",
++        "$": ";", "^": ":", "&": "?", "|": "/",
++    ]) { _, pc in pc }
++    private static let pcRuToEn = Dictionary(uniqueKeysWithValues: pcEnToRu.map { ($1, $0) })
++
++    static func table(to language: Lang, russianLayout: RussianLayout) -> [Character: Character]? {
++        guard russianLayout == .pc else { return nil }
++        return language == .ru ? pcEnToRu : pcRuToEn
++    }
++
+     /// Manual selection conversion follows the existing word convention:
+     /// mapped Cyrillic anywhere chooses EN; otherwise choose RU. Mixed-script
+     /// selections therefore leave their existing Latin portion unchanged.
+-    public static func selectionConversion(_ text: String) -> (text: String, language: Lang) {
++    public static func selectionConversion(_ text: String, russianLayout: RussianLayout = .standard) -> (text: String, language: Lang) {
+         let language: Lang = text.contains { ruToEn[$0] != nil } ? .en : .ru
+-        return (convert(text, to: language), language)
++        return (convert(text, to: language, russianLayout: russianLayout), language)
+     }
+ 
+     /// Переводит строку в указанную раскладку.
+     /// Символы вне карты остаются без изменений.
+-    public static func convert(_ s: String, to lang: Lang) -> String {
+-        let map = (lang == .ru) ? enToRu : ruToEn
++    public static func convert(_ s: String, to lang: Lang, russianLayout: RussianLayout = .standard) -> String {
++        let map = table(to: lang, russianLayout: russianLayout) ?? ((lang == .ru) ? enToRu : ruToEn)
+         return String(s.map { map[$0] ?? $0 })
+     }
+ }
+diff --git a/Sources/SwitcherCore/KeyboopKeymap.swift b/Sources/SwitcherCore/KeyboopKeymap.swift
+index fca2655..9c2c2dd 100644
+--- a/Sources/SwitcherCore/KeyboopKeymap.swift
++++ b/Sources/SwitcherCore/KeyboopKeymap.swift
+@@ -19,8 +19,9 @@ enum Keymap {
+     }
+ 
+     static func convert(_ text: String, toCyrillic: Bool, table: [Character: Character]?) -> String {
+-        // This port has no TIS/global dynamic table. The executor uses the same fixed map.
+-        if let table { return String(text.map { table[$0] ?? $0 }) }
++        // The platform supplies a prepared profile; quote normalization remains
++        // identical with and without its symbol overlay.
++        if let table { return String(text.map { table[straighten($0)] ?? straighten($0) }) }
+         return KeyMap.convert(String(text.map(straighten)), to: toCyrillic ? .ru : .en)
+     }
+ 
+diff --git a/Tests/SwitcherCoreTests/RussianPunctuationTests.swift b/Tests/SwitcherCoreTests/RussianPunctuationTests.swift
+new file mode 100644
+index 0000000..5e16349
+--- /dev/null
++++ b/Tests/SwitcherCoreTests/RussianPunctuationTests.swift
+@@ -0,0 +1,127 @@
++import XCTest
++import SwitcherCore
++
++final class RussianPunctuationTests: XCTestCase {
++    private func detector(_ profile: RussianLayout = .pc) -> Detector {
++        let detector = Detector()
++        detector.russianLayout = profile
++        return detector
++    }
++
++    private func type(_ text: String, into core: EngineCore) {
++        for character in text { _ = core.handle(.char(character)) }
++    }
++
++    func testRussianPCCorrectionUsesPhysicalPunctuationOnlyAfterLanguageDecision() {
++        for (typed, expected) in [("ghbdtn?", "привет,"), ("Lf?", "Да,"),
++                                  ("GHBDTN?!", "ПРИВЕТ,!"), ("ghbdtn&", "привет?"),
++                                  ("ghbdtn$", "привет;"), ("ghbdtn^", "привет:"),
++                                  ("ghbdtn.", "привет."), ("[kt,", "хлеб"), ("yj;", "нож")] {
++            let detector = detector()
++            XCTAssertEqual(detector.verdict(for: typed), .ru, typed)
++            XCTAssertEqual(detector.convertedText(for: typed, to: .ru), expected, typed)
++        }
++        // Auto deliberately retains Keyboop's semantic punctuation in RU→EN.
++        let reverse = detector()
++        XCTAssertEqual(reverse.verdict(for: "руддщ,"), .en)
++        XCTAssertEqual(reverse.convertedText(for: "руддщ,", to: .en), "hello,")
++    }
++
++    func testCorrectWordsTechnicalTokensAndPunctuationCannotTriggerCorrection() {
++        for word in ["hello?", "what?", "hello&", "привет?", "привет,", "123?", "?", "?!", "&",
++                     "https://example.com?x=1", "name@example.com", "C#", "C++", "foo_bar", "a/b", "C:\\tmp",
++                     "ghbdtn/", "ghbdtn@", "ghbdtn#"] {
++            let detector = detector()
++            XCTAssertEqual(detector.verdict(for: word), .unsure, word)
++            XCTAssertEqual(detector.liveVerdict(for: word), .unsure, word)
++        }
++        for excluded in ["ghbdtn", "ghbdtn?", "GHBDTN"] {
++            let detector = detector()
++            detector.addExclusion(excluded)
++            XCTAssertEqual(detector.verdict(for: "ghbdtn?"), .unsure, excluded)
++            XCTAssertEqual(detector.liveVerdict(for: "ghbdtn?"), .unsure, excluded)
++        }
++    }
++
++    func testDefaultAndOrdinaryRussianKeepTheirExistingQuestionMark() {
++        XCTAssertEqual(Detector().convertedText(for: "ghbdtn?", to: .ru), "привет?")
++        XCTAssertEqual(detector(.standard).convertedText(for: "ghbdtn?", to: .ru), "привет?")
++        XCTAssertEqual(KeyMap.selectionConversion("Ghbdtn?").text, "Привет?")
++    }
++
++    func testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation() {
++        for (typed, expected) in [("руддo?", "hello?"), ("руддo?!", "hello?!")] {
++            let detector = detector()
++            XCTAssertEqual(detector.verdict(for: typed), .en, typed)
++            XCTAssertEqual(detector.convertedText(for: typed, to: .en), expected, typed)
++            let core = EngineCore(detector: detector, snippets: SnippetStore())
++            type(typed, into: core)
++            XCTAssertEqual(core.handle(.boundary(" ")).command,
++                           .replaceLast(len: typed.count, with: expected, switchTo: .en), typed)
++            XCTAssertEqual(core.handle(.hotkey(.convert)).command,
++                           .replaceLast(len: expected.count + 1, with: typed + " ", switchTo: .ru), typed)
++        }
++        XCTAssertEqual(detector().convertedText(for: "руддo,", to: .en), "hello,")
++        XCTAssertEqual(KeyMap.selectionConversion("руддo?", russianLayout: .pc).text, "hello&",
++                       "explicit manual conversion retains the inverse physical mapping")
++    }
++
++    func testExplicitSelectionMapsNativeSymbolPairsInBothDirections() {
++        // Independent UCKeyTranslate literals: ABC/RussianWin on ANSI/ISO keys
++        // 44, Shift44, Shift19/20/21/22/26/42. No production-derived expectation.
++        let forward = KeyMap.selectionConversion("Ghbdtn /?@#$^&| 🙂\nTail", russianLayout: .pc)
++        XCTAssertEqual(forward.language, .ru)
++        XCTAssertEqual(forward.text, "Привет .,\"№;:?/ 🙂\nЕфшд")
++        let reverse = KeyMap.selectionConversion("Привет .,\"№;:?/ 🙂\nЕфшд", russianLayout: .pc)
++        XCTAssertEqual(reverse.language, .en)
++        XCTAssertEqual(reverse.text, "Ghbdtn /?@#$^&| 🙂\nTail")
++        XCTAssertEqual(KeyMap.selectionConversion("?", russianLayout: .pc).text, ",",
++                       "explicit direction still follows letters, not the inverse symbol map")
++        XCTAssertEqual(KeyMap.selectionConversion("hello?", russianLayout: .pc).text, "руддщ,",
++                       "explicit conversion is requested even for a valid English word")
++    }
++
++    func testBoundaryKeepsSeparatorsAndUndoRestoresExactSource() {
++        for separator: Character in [" ", "\n", "\t"] {
++            let core = EngineCore(detector: detector(), snippets: SnippetStore())
++            type("Ghbdtn?!", into: core)
++            let correction = core.handle(.boundary(separator))
++            XCTAssertEqual(correction.command, .replaceLast(len: 8, with: "Привет,!", switchTo: .ru))
++            XCTAssertEqual(correction.expectedText, "Ghbdtn?!")
++            XCTAssertEqual(correction.reinjectSeparator, separator)
++            let undo = core.handle(.hotkey(.convert))
++            if separator == " " {
++                XCTAssertEqual(undo.command, .replaceLast(len: 9, with: "Ghbdtn?! ", switchTo: .en))
++                XCTAssertEqual(undo.expectedText, "Привет,! ")
++                XCTAssertEqual(core.handle(.hotkey(.convert)).command,
++                               .replaceLast(len: 9, with: "Привет,! ", switchTo: .ru))
++            } else { XCTAssertEqual(undo.command, .none) }
++        }
++    }
++
++    func testManualOptionBeforeAndAfterBoundaryUsesSameProfile() {
++        for boundary in [false, true] {
++            let core = EngineCore(detector: detector(), snippets: SnippetStore(), autoSwitch: false)
++            type("ghbdtn?", into: core)
++            if boundary { XCTAssertEqual(core.handle(.boundary(" ")).command, .none) }
++            let result = core.handle(.hotkey(.convert))
++            XCTAssertEqual(result.command, .replaceLast(len: boundary ? 8 : 7,
++                           with: boundary ? "привет, " : "привет,", switchTo: .ru))
++            XCTAssertEqual(core.handle(.hotkey(.convert)).command,
++                           .replaceLast(len: boundary ? 8 : 7,
++                           with: boundary ? "ghbdtn? " : "ghbdtn?", switchTo: .en))
++        }
++    }
++
++    func testLiveConversionAndBoundaryDoNotCorrectTheSameWordTwice() {
++        let core = EngineCore(detector: detector(), snippets: SnippetStore())
++        type("ghbdtn?", into: core)
++        XCTAssertEqual(core.liveCorrection().command, .replaceLast(len: 7, with: "привет,", switchTo: .ru))
++        XCTAssertEqual(core.liveCorrection().command, .none)
++        XCTAssertEqual(core.handle(.boundary(" ")).command, .none)
++        XCTAssertEqual(core.handle(.hotkey(.convert)).command, .replaceLast(len: 8, with: "ghbdtn? ", switchTo: .en))
++        let prepared = detector()
++        XCTAssertNil(prepared.liveConvertedText(for: "gthtrk.", to: .ru), "mapped letter still waits for the next key")
++        XCTAssertEqual(prepared.liveConvertedText(for: "gthtrk.x", to: .ru), "переключ")
++    }
++}
+diff --git a/tools/keyboard-harness/engine-boundary.swift b/tools/keyboard-harness/engine-boundary.swift
+index 4ed6876..380e41b 100644
+--- a/tools/keyboard-harness/engine-boundary.swift
++++ b/tools/keyboard-harness/engine-boundary.swift
+@@ -22,9 +22,15 @@ private let harnessKeyboardData: CFData? = {
+     return CFDataCreateCopy(nil, Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue())
+ }()
+ func harnessCopyKeyboardInputSource() -> Unmanaged<TISInputSource>? {
+-    harnessKeyboardSource.map { Unmanaged.passRetained($0) }
++    #if MLS_NATIVE_LAYOUT_PROFILE
++    if harnessTranslateSelectedProfile { return harnessCopyProfileInputSource() }
++    #endif
++    return harnessKeyboardSource.map { Unmanaged.passRetained($0) }
+ }
+ func harnessKeyboardLayoutData(_ source: TISInputSource) -> UnsafeMutableRawPointer? {
++    #if MLS_NATIVE_LAYOUT_PROFILE
++    if harnessTranslateSelectedProfile { return TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) }
++    #endif
+     guard let original = harnessKeyboardSource, CFEqual(source, original), let data = harnessKeyboardData else { return nil }
+     return Unmanaged.passUnretained(data).toOpaque()
+ }
+@@ -35,8 +41,28 @@ func harnessKeyboardSnapshotDescription() -> String {
+     let digest = SHA256.hash(data: data as Data).map { String(format: "%02x", $0) }.joined()
+     return "source=\(identifier); uchrBytes=\(CFDataGetLength(data)); uchrSHA256=\(digest)"
+ }
++#if MLS_NATIVE_LAYOUT_PROFILE
++// Run production source selection against read-only TIS objects. Selection is
++// confined to this process and cannot change the user's active input source.
++var harnessProfileSource: TISInputSource? = harnessKeyboardSource
++var harnessProfileSources: [TISInputSource]?
++var harnessTranslateSelectedProfile = false
++var harnessPunctuationAllocationFails = false
++func harnessCopyProfileInputSource() -> Unmanaged<TISInputSource>? {
++    harnessProfileSource.map { Unmanaged.passRetained($0) }
++}
++func harnessSelectProfileInputSource(_ source: TISInputSource) -> OSStatus {
++    harnessProfileSource = source
++    return noErr
++}
++func harnessCreateProfileInputSourceList() -> Unmanaged<CFArray>? {
++    if let sources = harnessProfileSources { return Unmanaged.passRetained(sources as CFArray) }
++    return TISCreateInputSourceList(nil, false)
++}
++#else
+ // Engine's selected destination is local to the fixture.
+ public enum LayoutSwitcher {
++    static func russianLayout() -> RussianLayout { .standard }
+     static var language: Lang = .en
+     public static func current() -> Lang? { language }
+     @discardableResult public static func select(_ language: Lang) -> Bool {
+@@ -44,6 +70,7 @@ public enum LayoutSwitcher {
+         return true
+     }
+ }
++#endif
+ let harnessPID: pid_t = 12345
+ var harnessFrontPID: pid_t = harnessPID
+ var currentFixture: FixtureAX!
+diff --git a/tools/keyboard-harness/next-engine.swift b/tools/keyboard-harness/next-engine.swift
+index e59daa0..14e412f 100644
+--- a/tools/keyboard-harness/next-engine.swift
++++ b/tools/keyboard-harness/next-engine.swift
+@@ -213,6 +213,24 @@ func option(_ engine: Engine) {
+  }
+ }
+ 
++if ProcessInfo.processInfo.environment["MLS_NEXT_REPAIR"] == "punctuation" {
++ require(startsEnglish, "punctuation fixture uses enabled ABC")
++ let engine=fixture(unicode:false, chromium:true)
++ typeSource(engine)
++ require(physical(engine,code:44,flags:.maskShift) == .pass,"Shift slash reaches owned editor")
++ require(currentFixture.editor.string == "ghbdtn?", "literal ABC source before boundary")
++ require(physical(engine,code:49) == .suppress,"Russian word correction owns Space")
++ drain()
++ require(currentFixture.editor.string == "привет, ","Russian PC Shift slash is comma after auto Space")
++ require(currentFixture.editor.selectedRange() == NSRange(location:8,length:0),"corrected caret after one Space")
++ engine.stop(); drain()
++ print("PASS: Russian PC physical Shift slash through EventTap/Engine/Typist")
++ testRussianPunctuation()
++ testMultiSourceUndo()
++ testQueuedLivePunctuation()
++ exit(0)
++}
++
+ if ProcessInfo.processInfo.environment["MLS_NEXT_REPAIR"] == "replacement-diagnostic" {
+  let e=fixture(unicode:true, configure: { $0.autoSwitch=false })
+  currentFixture.unavailableField=false
+diff --git a/tools/keyboard-harness/russian-punctuation.swift b/tools/keyboard-harness/russian-punctuation.swift
+new file mode 100644
+index 0000000..b7072bf
+--- /dev/null
++++ b/tools/keyboard-harness/russian-punctuation.swift
+@@ -0,0 +1,318 @@
++import AppKit
++import Carbon.HIToolbox
++import CryptoKit
++import SwitcherCore
++
++// Read-only TIS data supplies independent expectations; no source is selected
++// in macOS. All key events terminate in the harness's private NSTextView.
++func testRussianPunctuation() {
++    func source(_ id: String, enabled: Bool = true) -> TISInputSource {
++        let properties = [kTISPropertyInputSourceID as String: id] as CFDictionary
++        let sources = TISCreateInputSourceList(properties, !enabled)?.takeRetainedValue() as? [TISInputSource]
++        require(sources?.first != nil, "native source available: \(id)")
++        return sources!.first!
++    }
++    let abc = source("com.apple.keylayout.ABC")
++    let pc = source("com.apple.keylayout.RussianWin")
++    let ordinary = source("com.apple.keylayout.Russian", enabled: false)
++
++    func translate(_ source: TISInputSource, code: UInt16, shift: Bool) -> String {
++        let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)!
++        let data = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
++        var dead: UInt32 = 0
++        var chars = [UniChar](repeating: 0, count: 8)
++        var length = 0
++        let status = data.withUnsafeBytes { bytes in
++            UCKeyTranslate(bytes.bindMemory(to: UCKeyboardLayout.self).baseAddress!, code,
++                UInt16(kUCKeyActionDisplay), shift ? UInt32(shiftKey) >> 8 : 0,
++                UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysMask), &dead, 8, &length, &chars)
++        }
++        require(status == noErr && length > 0, "native UCKeyTranslate succeeds")
++        return String(utf16CodeUnits: chars, count: length)
++    }
++    for (source, name) in [(abc, "ABC"), (pc, "RussianWin")] {
++        let data = Unmanaged<CFData>.fromOpaque(TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)!).takeUnretainedValue() as Data
++        print("Native punctuation source=\(name); keyboardType=\(LMGetKbdType()); uchrSHA256=\(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())")
++    }
++    let pairs: [(UInt16, Bool, String, String)] = [
++        (44,false,"/","."), (44,true,"?",","), (19,true,"@","\""), (20,true,"#","№"),
++        (21,true,"$",";"), (22,true,"^",":"), (26,true,"&","?"), (42,true,"|","/"),
++        (42,false,"\\","\\"), (18,true,"!","!"), (23,true,"%","%"), (28,true,"*","*"),
++        (25,true,"(","("), (29,true,")",")"), (27,true,"_","_"), (24,true,"+","+")]
++    for (code, shift, en, ru) in pairs {
++        require(translate(abc, code: code, shift: shift) == en, "independent ABC literal for \(code)/\(shift)")
++        require(translate(pc, code: code, shift: shift) == ru, "independent RussianWin literal for \(code)/\(shift)")
++        require(KeyMap.convert(en, to: .ru, russianLayout: .pc) == ru, "manual conversion follows physical pair \(en) → \(ru)")
++        require(KeyMap.convert(ru, to: .en, russianLayout: .pc) == en, "reverse explicit conversion follows physical pair")
++        print("PASS native pair key=\(code) shift=\(shift): \(String(reflecting: en)) → \(String(reflecting: ru))")
++    }
++
++    // Current RU wins over first enabled RU, exactly as select()'s no-op does.
++    harnessProfileSources = [abc, ordinary, pc]
++    harnessProfileSource = pc
++    require(LayoutSwitcher.russianLayout() == .pc, "active PC wins over earlier ordinary Russian")
++    require(LayoutSwitcher.select(.ru) && CFEqual(harnessProfileSource!, pc), "active PC select is a no-op")
++    harnessProfileSource = abc
++    require(LayoutSwitcher.russianLayout() == .standard, "ABC destination follows first enabled Russian")
++    require(LayoutSwitcher.select(.ru) && CFEqual(harnessProfileSource!, ordinary), "profile matches actual select destination")
++
++    func preparePC() {
++        harnessProfileSources = [abc, pc]
++        harnessProfileSource = abc
++        harnessTranslateSelectedProfile = true
++        KeyTranslator.refresh()
++        require(KeyTranslator.russianLayout == .pc, "profile cached outside EventTap")
++    }
++    func typeQuestion(_ engine: Engine) {
++        typeSource(engine)
++        require(physical(engine, code: 44, flags: .maskShift) == .pass, "physical question passes")
++        require(currentFixture.editor.string == "ghbdtn?", "literal complete source before correction")
++    }
++    for (code, flags, suffix): (UInt16, CGEventFlags, String) in [(49, [], " "), (36, [], "\n"), (36, .maskShift, "\n")] {
++        preparePC()
++        let engine = fixture(unicode: false, chromium: true)
++        typeQuestion(engine)
++        require(physical(engine, code: code, flags: flags) == .suppress, "auto owns original separator")
++        drain()
++        require(currentFixture.editor.string == "привет," + suffix, "PC auto text and separator")
++        require(currentFixture.editor.selectedRange() == NSRange(location: 8, length: 0), "PC auto caret")
++        require(KeyTranslator.characters(keyCode: 44, flags: .maskShift) == ",", "own language switch uses PC data")
++        let after = currentFixture.posted.count
++        drain(0.15)
++        require(currentFixture.posted.count == after, "no second replacement while idle")
++        if code == 36 {
++            require(currentFixture.boundarySnapshots.count == 1 && currentFixture.boundarySnapshots[0].2 == flags,
++                    "one original Enter including Shift flags")
++        } else {
++            option(engine); drain()
++            require(currentFixture.editor.string == "ghbdtn? ", "own ABC→PC switch preserves exact undo")
++            option(engine); drain()
++            require(currentFixture.editor.string == "привет, ", "manual conversion after undo keeps punctuation")
++        }
++        engine.stop(); drain()
++    }
++    print("PASS: physical auto Space/Enter/ShiftEnter, caret, undo, repeated Option")
++
++    for boundary in [false, true] {
++        preparePC()
++        let engine = fixture(unicode: false, chromium: true, configure: { $0.autoSwitch = false })
++        typeQuestion(engine)
++        if boundary { require(physical(engine, code: 49) == .pass, "disabled auto leaves Space native") }
++        option(engine); drain()
++        require(currentFixture.editor.string == (boundary ? "привет, " : "привет,"), "fresh Option uses PC profile")
++        require(currentFixture.axWrites == 0, "fresh conversion retains buffered transport")
++        engine.stop(); drain()
++    }
++
++    preparePC()
++    let live = fixture(unicode: false)
++    typeSource(live)
++    awaitFixture("live correction and its source switch complete before punctuation") {
++        currentFixture.editor.string == "привет" && KeyTranslator.characters(keyCode: 44, flags: .maskShift) == ","
++    }
++    require(KeyTranslator.characters(keyCode: 44, flags: .maskShift) == ",", "live switched source before punctuation")
++    let posts = currentFixture.posted.count
++    require(physical(live, code: 44, flags: .maskShift) == .pass, "native PC comma after live")
++    require(physical(live, code: 49) == .pass, "already corrected word needs no boundary rewrite")
++    drain()
++    require(currentFixture.editor.string == "привет, " && currentFixture.posted.count == posts, "live punctuation and boundary have one correction")
++    live.stop(); drain()
++    print("PASS: Option before/after boundary and live-before-punctuation use the selected PC source")
++
++    for selected in [false, true] {
++        preparePC()
++        let engine = fixture(unicode: true, configure: { $0.autoSwitch = false })
++        currentFixture.editor.string = "🙂 Ghbdtn? tail"
++        currentFixture.editor.setSelectedRange(NSRange(location: selected ? 3 : 10, length: selected ? 7 : 0))
++        currentFixture.unavailableField = false
++        awaitFixture("preexisting AX source bound") { engine.probeFocusReady }
++        option(engine); drain()
++        require(currentFixture.editor.string == "🙂 Привет, tail", "selected/preexisting PC conversion preserves emoji and tail")
++        require(currentFixture.editor.selectedRange() == NSRange(location: 10, length: 0), "AX conversion caret")
++        require(currentFixture.axWrites > 0 && currentFixture.posted.isEmpty, "selected/preexisting text retains AX transport")
++        engine.stop(); drain()
++    }
++
++    preparePC()
++    let cancelled = fixture(unicode: true, configure: { $0.autoSwitch = false })
++    currentFixture.editor.string = "Ghbdtn?"
++    currentFixture.editor.setSelectedRange(NSRange(location: 0, length: 7))
++    currentFixture.unavailableField = false
++    awaitFixture("cancel fixture bound") { cancelled.probeFocusReady }
++    currentFixture.valueReadHook = {
++        harnessProfileSources = [abc, ordinary, pc]
++        harnessProfileSource = abc
++        KeyTranslator.refresh()
++    }
++    option(cancelled); drain()
++    require(KeyTranslator.russianLayout == .standard, "new source profile refreshed outside tap")
++    require(currentFixture.editor.string == "Ghbdtn?" && currentFixture.axWrites == 0 && currentFixture.posted.isEmpty,
++            "profile change cancels pending selection before writing")
++    cancelled.stop(); drain()
++    print("PASS: selected/preexisting AX text and pending-selection profile cancellation")
++
++    preparePC()
++    let queued = fixture(unicode: false, chromium: true)
++    typeQuestion(queued)
++    currentFixture.physicalModifiers = .maskShift
++    require(physical(queued, code: 49) == .suppress, "pending correction owns Space")
++    harnessProfileSources = [abc, ordinary, pc]
++    KeyTranslator.refresh()
++    currentFixture.physicalModifiers = []
++    drain()
++    require(currentFixture.editor.string == "ghbdtn?" && currentFixture.posted.isEmpty,
++            "changed profile revokes queued buffered correction before any post")
++    queued.stop(); drain()
++
++    for (letters, text): ([UInt16], String) in [([4,14,37,37,31], "hello?"), ([], "?")] {
++        preparePC()
++        let engine = fixture(unicode: false)
++        for code in letters { require(physical(engine, code: code) == .pass, "English key passes") }
++        require(physical(engine, code: 44, flags: .maskShift) == .pass, "real English question passes")
++        require(currentFixture.editor.string == text, "literal English source")
++        drain(0.2)
++        require(physical(engine, code: 49) == .pass, "English/punctuation-only boundary passes")
++        drain()
++        require(currentFixture.editor.string == text + " " && currentFixture.posted.isEmpty,
++                "English/punctuation-only has no replacement")
++        engine.stop(); drain()
++    }
++    harnessProfileSource = abc
++    harnessProfileSources = [abc, ordinary, pc]
++    KeyTranslator.refresh()
++    let standard = fixture(unicode: false, chromium: true)
++    typeQuestion(standard)
++    require(physical(standard, code: 49) == .suppress, "ordinary Russian correction owns Space")
++    drain()
++    require(currentFixture.editor.string == "привет? ", "ordinary Russian retains question")
++    standard.stop(); drain()
++    print("PASS: queued profile cancellation, English question, bare punctuation and ordinary Russian")
++}
++
++// Regression copied unchanged from independent Spec review.
++func testMultiSourceUndo() {
++    func source(_ id: String) -> TISInputSource {
++        let properties = [kTISPropertyInputSourceID as String: id] as CFDictionary
++        return (TISCreateInputSourceList(properties, true)!.takeRetainedValue() as! [TISInputSource]).first!
++    }
++    let abc = source("com.apple.keylayout.ABC")
++    let ordinary = source("com.apple.keylayout.Russian")
++    let pc = source("com.apple.keylayout.RussianWin")
++    harnessProfileSources = [abc, ordinary, pc]
++    harnessProfileSource = pc
++    harnessTranslateSelectedProfile = true
++    KeyTranslator.refresh()
++    let engine = fixture(unicode: false, chromium: true)
++    require(KeyTranslator.russianLayout == .pc, "active PC profile")
++    for code: UInt16 in [4,14,37,37,31] { _ = physical(engine, code: code) }
++    _ = physical(engine, code: 44, flags: .maskShift)
++    require(currentFixture.editor.string == "руддщ,", "literal PC reverse input")
++    require(physical(engine, code: 49) == .suppress, "auto reverse correction")
++    drain()
++    print("AFTER correction text=\(String(reflecting: currentFixture.editor.string)), profile=\(KeyTranslator.russianLayout)")
++    require(currentFixture.editor.string == "hello, ", "corrected English with semantic punctuation")
++    option(engine); drain()
++    print("AFTER Option text=\(String(reflecting: currentFixture.editor.string)), profile=\(KeyTranslator.russianLayout)")
++    require(currentFixture.editor.string == "руддщ, ", "own source change preserves exact undo with multiple Russian sources")
++    engine.stop()
++}
++
++func testQueuedLivePunctuation() {
++    func source(_ id: String) -> TISInputSource {
++        let properties = [kTISPropertyInputSourceID as String: id] as CFDictionary
++        return (TISCreateInputSourceList(properties, false)!.takeRetainedValue() as! [TISInputSource]).first!
++    }
++    let abc = source("com.apple.keylayout.ABC")
++    let pc = source("com.apple.keylayout.RussianWin")
++    for mode in ["posted", "completion-gap", "untouched", "interrupted", "cancelled", "allocation", "actual-RU", "boundary"] {
++        harnessProfileSource = abc
++        harnessProfileSources = [abc, pc]
++        harnessTranslateSelectedProfile = true
++        harnessPunctuationAllocationFails = mode == "allocation"
++        KeyTranslator.refresh()
++        let engine = fixture(unicode: false)
++        let windows = Set(NSApplication.shared.windows.map(ObjectIdentifier.init))
++        var injected = false
++        let inject = {
++            injected = true
++            if mode == "actual-RU" {
++                harnessProfileSource = pc
++                KeyTranslator.refresh()
++            }
++            if mode == "boundary" { require(physical(engine, code: 49) == .suppress, "boundary queued before isolated punctuation") }
++            require(physical(engine, code: mode == "actual-RU" ? 26 : 44, flags: .maskShift) == .suppress,
++                    "physical question queues during live replacement")
++            require(physical(engine, code: 49) == .suppress, "Space queues during live replacement")
++        }
++        if mode == "untouched" || mode == "cancelled" {
++            // Hold the worker before its first mutation; the event tap still
++            // sees the preceding ordinary letters, so the live proposal starts.
++            currentFixture.physicalModifiers = .maskShift
++        } else {
++            currentFixture.postHook = { event in
++                if mode == "completion-gap" {
++                    guard !injected, event.type == .keyUp,
++                          event.getIntegerValueField(.keyboardEventKeycode) == 0 else { return }
++                    DispatchQueue.main.async {
++                        let deadline = Date().addingTimeInterval(1)
++                        while engine.probeKeyboardBusy && Date() < deadline { Thread.sleep(forTimeInterval: 0.001) }
++                        require(!engine.probeKeyboardBusy && KeyTranslator.language == .en,
++                                "worker idle before pending source-switch callback")
++                        inject()
++                    }
++                    return
++                }
++                let wanted: Int64 = mode == "interrupted" ? 51 : 0
++                guard !injected, event.type == .keyDown,
++                      event.getIntegerValueField(.keyboardEventKeycode) == wanted else { return }
++                inject()
++                if mode == "interrupted" {
++                    let click = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: .zero, mouseButton: .left)!
++                    _ = engine.probeEvent(click)
++                }
++            }
++        }
++        typeSource(engine)
++        if mode == "untouched" || mode == "cancelled" {
++            awaitFixture("live proposal queued before held punctuation") { engine.probeKeyboardBusy }
++            inject()
++            if mode == "cancelled" {
++                let click = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: .zero, mouseButton: .left)!
++                _ = engine.probeEvent(click)
++                currentFixture.physicalModifiers = []
++            }
++        }
++        drain(0.7)
++        require(injected, "intended live posting boundary reached for \(mode)")
++        switch mode {
++        case "posted", "completion-gap":
++            require(currentFixture.editor.string == "привет, ", "in-flight Shift slash uses PC comma")
++            require(currentFixture.posted.filter { $0.0 == .keyDown && $0.1 == 51 }.count == 6,
++                    "held punctuation needs no second replacement")
++            option(engine); drain()
++            require(currentFixture.editor.string == "ghbdtn? ", "Core and replay agree for subsequent Option")
++        case "untouched":
++            require(currentFixture.editor.string == "ghbdtn? ", "untouched replacement replays original physical question")
++            require(currentFixture.posted.allSatisfy { $0.1 != 51 }, "untouched failure never deletes")
++        case "interrupted", "cancelled":
++            require(currentFixture.editor.string == (mode == "interrupted" ? "ghbdt" : "ghbdtn"),
++                    "intervention preserves remaining source without punctuation replay")
++            let recovery = NSApplication.shared.windows.filter { !windows.contains(ObjectIdentifier($0)) }
++                .flatMap { $0.contentView.map(viewText) ?? [] }.joined(separator: "\n")
++            require(recovery.contains("?"), "recovery retains original physical question")
++            require(!recovery.contains(","), "recovery does not replace original held input with speculative comma")
++        case "allocation":
++            require(currentFixture.editor.string == "привет? ", "failed alternative allocation replays raw input")
++            option(engine); drain()
++            require(currentFixture.editor.string == "ghbdtn& ", "allocation failure leaves Core consistent with raw question")
++        case "actual-RU":
++            require(currentFixture.editor.string == "привет? ", "actual PC Shift7 question is not mapped twice")
++        default:
++            require(currentFixture.editor.string == "привет ? ", "boundary retires punctuation handoff for isolated question")
++        }
++        currentFixture.physicalModifiers = []
++        engine.stop(); drain()
++        harnessPunctuationAllocationFails = false
++        print("PASS: queued live punctuation \(mode)")
++    }
++}
+diff --git a/tools/test-keyboard-next.sh b/tools/test-keyboard-next.sh
+index 52a5091..c84a55d 100644
+--- a/tools/test-keyboard-next.sh
++++ b/tools/test-keyboard-next.sh
+@@ -15,7 +15,7 @@ from pathlib import Path
+ root, engine, dest = map(Path, sys.argv[1:])
+ files = ['System/KeyboardEnvironment.swift', 'System/TrackedInputBatch.swift', 'Engine.swift', 'Config.swift', 'System/InputFocusGuard.swift', 'System/Typist.swift',
+  'System/SelectionConverter.swift', 'System/SecureInput.swift', 'System/FrontApp.swift',
+- 'System/EventTap.swift', 'System/KeyTranslator.swift', 'System/KeyStroke.swift',
++ 'System/EventTap.swift', 'System/KeyTranslator.swift', 'System/KeyStroke.swift', 'System/LayoutSwitcher.swift',
+  'Speech/DictationTarget.swift', 'Speech/DictationCoordinator.swift', 'Speech/DictationRecorder.swift',
+  'System/SpeechModelStore.swift', 'System/SpeechRecognitionProcess.swift',
+  'UI/DictationPanel.swift', 'UI/ConversionNotice.swift', 'UI/Sounds.swift']
+@@ -32,8 +32,9 @@ for name in files:
+         source = exact(source, 'NSWorkspace.shared.frontmostApplication?.processIdentifier', 'Optional(harnessFrontPID)')
+         source = exact(source, 'tap.start {', 'tap.installProbeHandler {')
+         source = exact(source, 'ConversionNotice()', 'ConversionNotice(presentsWindow: false)')
++        source = exact(source, 'Typist.makeUnicodePress(target)', '(harnessPunctuationAllocationFails ? nil : Typist.makeUnicodePress(target))')
+         source = exact(source, '    private func isExcludedApp() -> Bool {',
+-          '    func probeEvent(_ event: CGEvent) -> TapDecision { tap.process(type: event.type, event: event) }\n    var probeFocusReady: Bool { inputFocus.ticket != nil }\n    var probeProtectedField: Bool { inputFocus.isProtectedField }\n\n    private func isExcludedApp() -> Bool {')
++          '    func probeEvent(_ event: CGEvent) -> TapDecision { tap.process(type: event.type, event: event) }\n    var probeKeyboardBusy: Bool { typist.isBusy }\n    var probeFocusReady: Bool { inputFocus.ticket != nil }\n    var probeProtectedField: Bool { inputFocus.isProtectedField }\n\n    private func isExcludedApp() -> Bool {')
+     elif name == 'System/KeyboardEnvironment.swift':
+         source = exact(source, 'NSWorkspace.shared.frontmostApplication?.processIdentifier', 'Optional(harnessFrontPID)')
+         source = exact(source, 'Self.isChromium(pid: nextPID, bundleID: nextBundle)', 'currentFixture.chromium')
+@@ -51,6 +52,12 @@ for name in files:
+           '    func process(type: CGEventType, event: CGEvent) -> TapDecision {')
+         source = exact(source, '    public init() {}',
+           '    public init() {}\n    func installProbeHandler(handler: @escaping (KeyStroke) -> TapDecision) -> Bool { self.handler = handler; return true }')
++    elif name == 'System/LayoutSwitcher.swift':
++        # Real source classification/choice and profile; only OS selection and
++        # the current source/list reads are isolated from the user's desktop.
++        source = exact(source, 'TISCopyCurrentKeyboardInputSource()', 'harnessCopyProfileInputSource()', 2)
++        source = exact(source, 'TISSelectInputSource(source)', 'harnessSelectProfileInputSource(source)')
++        source = exact(source, 'TISCreateInputSourceList(nil, false)', 'harnessCreateProfileInputSourceList()', 2)
+     elif name == 'System/KeyTranslator.swift':
+         # Retain native translation, but freeze the read-only TIS input for the
+         # fixture so concurrent user layout changes cannot change its source.
+@@ -72,15 +79,16 @@ for path in sorted(p for p in (root/'Sources/SwitcherCore').rglob('*') if p.is_f
+ shutil.copy(Path.cwd()/'tools/keyboard-harness/next-engine.swift', dest/'main.swift')
+ shutil.copy(Path.cwd()/'tools/keyboard-harness/engine-boundary.swift', dest/'boundary.swift')
+ shutil.copy(Path.cwd()/'tools/keyboard-harness/physical-input.swift', dest/'physical-input.swift')
++shutil.copy(Path.cwd()/'tools/keyboard-harness/russian-punctuation.swift', dest/'russian-punctuation.swift')
+ (dest/'source-provenance.json').write_text(json.dumps(records, indent=2)+'\n')
+ (dest/'seams.patch').write_text(''.join(patch))
+ PY
+ swiftc -emit-library -emit-module -module-name SwitcherCore "$engine_probe_dir"/SwitcherCore/*.swift -o "$engine_probe_dir/libSwitcherCore.dylib" -emit-module-path "$engine_probe_dir/SwitcherCore.swiftmodule"
+-swiftc -I "$engine_probe_dir" -L "$engine_probe_dir" -lSwitcherCore -Xlinker -rpath -Xlinker "$engine_probe_dir" "$engine_probe_dir"/*.swift -o "$engine_probe_dir/test-engine"
++swiftc -D MLS_NATIVE_LAYOUT_PROFILE -I "$engine_probe_dir" -L "$engine_probe_dir" -lSwitcherCore -Xlinker -rpath -Xlinker "$engine_probe_dir" "$engine_probe_dir"/*.swift -o "$engine_probe_dir/test-engine"
+ engine_test_status=0
+ "$engine_probe_dir/test-engine" > "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?
+ if [[ "$engine_test_status" == "0" && -z "${MLS_NEXT_REPAIR:-}" ]]; then
+-    for repair in replacement-diagnostic option option-guards option-cancel option-interrupted-input manual snippet protected; do
++    for repair in replacement-diagnostic option option-guards option-cancel option-interrupted-input manual snippet protected punctuation; do
+         MLS_NEXT_REPAIR="$repair" "$engine_probe_dir/test-engine" >> "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?
+     done
+     MLS_NEXT_REPAIR=option MLS_FIXTURE_INPUT_SOURCE_ID=com.apple.keylayout.RussianWin "$engine_probe_dir/test-engine" >> "$engine_probe_dir/run.log" 2>&1 || engine_test_status=$?

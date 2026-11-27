@@ -31,8 +31,27 @@ public enum LayoutSwitcher {
     @discardableResult
     public static func select(_ lang: Lang) -> Bool {
         if current() == lang { return true }
-        guard let source = findSource(for: lang) else { return false }
+        guard let source = destination(for: lang) else { return false }
         return TISSelectInputSource(source) == noErr
+    }
+
+    /// Call outside EventTap. Use precisely the destination select() would use,
+    /// including its no-op for an already active Russian source. Other source
+    /// pairs retain the established conversion behavior.
+    static func russianLayout() -> RussianLayout {
+        guard let russian = destination(for: .ru),
+              stringProperty(russian, kTISPropertyInputSourceID) == "com.apple.keylayout.RussianWin",
+              let english = destination(for: .en),
+              let englishID = stringProperty(english, kTISPropertyInputSourceID),
+              ["com.apple.keylayout.ABC", "com.apple.keylayout.US"].contains(englishID)
+        else { return .standard }
+        return .pc
+    }
+
+    private static func destination(for lang: Lang) -> TISInputSource? {
+        if let current = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+           classify(current) == lang, isSelectableKeyboardSource(current) { return current }
+        return findSource(for: lang)
     }
 
     // MARK: - Внутренности TIS

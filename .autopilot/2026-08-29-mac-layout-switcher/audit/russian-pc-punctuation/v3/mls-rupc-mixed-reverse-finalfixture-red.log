@@ -1,0 +1,34 @@
+[0/1] Planning build
+Building for debugging...
+[0/7] Write sources
+[2/7] Write swift-version--23A62BF5FB5B888A.txt
+[4/9] Compiling SwitcherCore Detector.swift
+[5/9] Emitting module SwitcherCore
+[6/11] Write Objects.LinkFileList
+[7/13] Linking MacLayoutSwitcher
+[9/13] Emitting module SwitcherCoreTests
+[10/13] Compiling SwitcherCoreTests RussianPunctuationTests.swift
+[11/14] /tmp/mls-rupc-executor-targeted-20261127/.build/x86_64-unknown-linux-gnu/debug/MacLayoutSwitcherPackageDiscoveredTests.derived/all-discovered-tests.swift
+[12/15] Write sources
+[14/18] Compiling MacLayoutSwitcherPackageDiscoveredTests all-discovered-tests.swift
+[15/18] Emitting module MacLayoutSwitcherPackageDiscoveredTests
+[16/18] Compiling MacLayoutSwitcherPackageDiscoveredTests SwitcherCoreTests.swift
+[17/19] Write Objects.LinkFileList
+[18/19] Linking MacLayoutSwitcherPackageTests.xctest
+Build complete! (2.42s)
+Test Suite 'Selected tests' started at 2026-11-27 11:47:30.069
+Test Suite 'RussianPunctuationTests' started at 2026-11-27 11:47:30.070
+Test Case 'RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation' started at 2026-11-27 11:47:30.070
+/tmp/mls-rupc-executor-targeted-20261127/Tests/SwitcherCoreTests/RussianPunctuationTests.swift:56: error: RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation : XCTAssertEqual failed: ("hello&") is not equal to ("hello?") - руддo?
+/tmp/mls-rupc-executor-targeted-20261127/Tests/SwitcherCoreTests/RussianPunctuationTests.swift:59: error: RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation : XCTAssertEqual failed: ("replaceLast(len: 6, with: "hello&", switchTo: Optional(SwitcherCore.Lang.en))") is not equal to ("replaceLast(len: 6, with: "hello?", switchTo: Optional(SwitcherCore.Lang.en))") - руддo?
+/tmp/mls-rupc-executor-targeted-20261127/Tests/SwitcherCoreTests/RussianPunctuationTests.swift:56: error: RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation : XCTAssertEqual failed: ("hello&!") is not equal to ("hello?!") - руддo?!
+/tmp/mls-rupc-executor-targeted-20261127/Tests/SwitcherCoreTests/RussianPunctuationTests.swift:59: error: RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation : XCTAssertEqual failed: ("replaceLast(len: 7, with: "hello&!", switchTo: Optional(SwitcherCore.Lang.en))") is not equal to ("replaceLast(len: 7, with: "hello?!", switchTo: Optional(SwitcherCore.Lang.en))") - руддo?!
+/tmp/mls-rupc-executor-targeted-20261127/Tests/SwitcherCoreTests/RussianPunctuationTests.swift:64: error: RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation : XCTAssertEqual failed: ("hello?") is not equal to ("hello,") - 
+Test Case 'RussianPunctuationTests.testMixedReverseAutomaticCorrectionKeepsSemanticPunctuation' failed (0.306 seconds)
+Test Suite 'RussianPunctuationTests' failed at 2026-11-27 11:47:30.377
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.306 (0.306) seconds
+Test Suite 'Selected tests' failed at 2026-11-27 11:47:30.377
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.306 (0.306) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

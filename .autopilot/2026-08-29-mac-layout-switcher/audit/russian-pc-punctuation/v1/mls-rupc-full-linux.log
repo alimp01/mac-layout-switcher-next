@@ -1,0 +1,367 @@
+Building for debugging...
+[0/25] Write sources
+[0/25] Copying keyboop-reference.json
+[0/25] Copying words_en.json
+[0/25] Copying trigrams_ru.json
+[0/25] Copying KEYSWITCHER_LICENSE.txt
+[0/25] Copying KEYBOOP_PROVENANCE.json
+[0/25] Copying trigrams_en.json
+[0/25] Copying KEYBOOP_LICENSE.txt
+[0/25] Write sources
+[10/25] Copying words_ru.json
+[11/25] Write swift-version--23A62BF5FB5B888A.txt
+[13/39] Emitting module SwitcherCore
+[14/43] Compiling SwitcherCore InputReplayPolicy.swift
+[15/43] Compiling SwitcherCore KeyMap.swift
+[16/43] Compiling SwitcherCore KeyboopKeymap.swift
+[17/43] Compiling SwitcherCore Lang.swift
+[18/43] Compiling SwitcherCore LayoutData.swift
+[19/43] Compiling SwitcherCore LayoutDetector.swift
+[20/43] Compiling SwitcherCore ReplacementSource.swift
+[21/43] Compiling SwitcherCore SemVer.swift
+[22/43] Compiling SwitcherCore ShortWords.swift
+[23/43] Compiling SwitcherCore SnippetStore.swift
+[24/43] Compiling SwitcherCore WordBuffer.swift
+[25/43] Compiling SwitcherCore resource_bundle_accessor.swift
+[26/43] Compiling SwitcherCore Detector.swift
+[27/43] Compiling SwitcherCore DictationSession.swift
+[28/43] Compiling SwitcherCore EngineCore.swift
+[29/43] Compiling SwitcherCore ExtraWords.swift
+[30/43] Compiling SwitcherCore Hotkey.swift
+[31/44] Wrapping AST for SwitcherCore for debugging
+[33/79] Emitting module MacLayoutSwitcher
+[34/86] Compiling SwitcherCoreTests SnippetStoreTests.swift
+[35/86] Compiling SwitcherCoreTests DetectorTests.swift
+[36/86] Compiling SwitcherCoreTests DictationTests.swift
+[37/86] Compiling SwitcherCoreTests EngineCoreTests.swift
+[38/86] Compiling SwitcherCoreTests HotkeyEngineTests.swift
+[39/86] Compiling MacLayoutSwitcher LayoutSwitcher.swift
+[40/86] Compiling MacLayoutSwitcher LoginItem.swift
+[41/86] Compiling MacLayoutSwitcher Permissions.swift
+[42/86] Compiling MacLayoutSwitcher SecureInput.swift
+[43/86] Compiling MacLayoutSwitcher SelectionConverter.swift
+[44/86] Compiling MacLayoutSwitcher SpeechModelStore.swift
+[45/86] Compiling MacLayoutSwitcher SpeechRecognitionProcess.swift
+[46/86] Compiling MacLayoutSwitcher TrackedInputBatch.swift
+[47/86] Compiling MacLayoutSwitcher Typist.swift
+[48/86] Compiling SwitcherCoreTests HotkeyTests.swift
+[49/86] Compiling SwitcherCoreTests InputIntegrityTests.swift
+[50/86] Compiling SwitcherCoreTests KeyMapTests.swift
+[51/86] Compiling SwitcherCoreTests KeyboopDetectorTests.swift
+[52/86] Compiling SwitcherCoreTests RussianPunctuationTests.swift
+[53/86] Compiling SwitcherCoreTests SemVerTests.swift
+[54/86] Compiling SwitcherCoreTests ShortWordsTests.swift
+[55/86] Emitting module SwitcherCoreTests
+[56/86] Compiling MacLayoutSwitcher Updater.swift
+[57/86] Compiling MacLayoutSwitcher ConversionNotice.swift
+[58/86] Compiling MacLayoutSwitcher DictationPanel.swift
+[59/86] Compiling MacLayoutSwitcher HotkeyRecorderWindow.swift
+[60/86] Compiling MacLayoutSwitcher Sounds.swift
+[61/86] Compiling MacLayoutSwitcher StatusBarUI.swift
+[62/86] Compiling MacLayoutSwitcher main.swift
+[63/90] Wrapping AST for MacLayoutSwitcher for debugging
+[64/90] Write Objects.LinkFileList
+[69/90] Linking MacLayoutSwitcher
+[71/90] Compiling SwitcherCoreTests WordBufferTests.swift
+[72/90] Compiling SwitcherCoreTests WordCoverageTests.swift
+[73/90] Compiling SwitcherCoreTests resource_bundle_accessor.swift
+[82/91] /tmp/mls-rupc-full-linux-20261127/.build/x86_64-unknown-linux-gnu/debug/MacLayoutSwitcherPackageDiscoveredTests.derived/all-discovered-tests.swift
+[83/91] Write sources
+[84/91] Wrapping AST for SwitcherCoreTests for debugging
+[86/94] Compiling MacLayoutSwitcherPackageDiscoveredTests all-discovered-tests.swift
+[87/94] Emitting module MacLayoutSwitcherPackageDiscoveredTests
+[88/94] Compiling MacLayoutSwitcherPackageDiscoveredTests SwitcherCoreTests.swift
+[89/95] /tmp/mls-rupc-full-linux-20261127/.build/x86_64-unknown-linux-gnu/debug/MacLayoutSwitcherPackageTests.derived/runner.swift
+[90/95] Write sources
+[91/95] Wrapping AST for MacLayoutSwitcherPackageDiscoveredTests for debugging
+[93/97] Emitting module MacLayoutSwitcherPackageTests
+[94/97] Compiling MacLayoutSwitcherPackageTests runner.swift
+[95/98] Wrapping AST for MacLayoutSwitcherPackageTests for debugging
+[96/98] Write Objects.LinkFileList
+[97/98] Linking MacLayoutSwitcherPackageTests.xctest
+Build complete! (10.81s)
+Test Suite 'All tests' started at 2026-11-27 11:23:27.711
+Test Suite 'debug.xctest' started at 2026-11-27 11:23:27.713
+Test Suite 'DetectorTests' started at 2026-11-27 11:23:27.713
+Test Case 'DetectorTests.testCorpusDetectsWrongLayoutWords' started at 2026-11-27 11:23:27.713
+Test Case 'DetectorTests.testCorpusDetectsWrongLayoutWords' passed (0.305 seconds)
+Test Case 'DetectorTests.testCorpusNoFalsePositivesOnValidWords' started at 2026-11-27 11:23:28.018
+Test Case 'DetectorTests.testCorpusNoFalsePositivesOnValidWords' passed (0.002 seconds)
+Test Case 'DetectorTests.testExclusionsSilenceVerdictAndSurviveReload' started at 2026-11-27 11:23:28.020
+Test Case 'DetectorTests.testExclusionsSilenceVerdictAndSurviveReload' passed (0.002 seconds)
+Test Case 'DetectorTests.testLoadOfMissingOrCorruptFileMeansEmptyExclusions' started at 2026-11-27 11:23:28.022
+Test Case 'DetectorTests.testLoadOfMissingOrCorruptFileMeansEmptyExclusions' passed (0.002 seconds)
+Test Case 'DetectorTests.testShortAndNonWordGuardsFollowKeyboopDictionaries' started at 2026-11-27 11:23:28.024
+Test Case 'DetectorTests.testShortAndNonWordGuardsFollowKeyboopDictionaries' passed (0.001 seconds)
+Test Case 'DetectorTests.testShortRussianWordsTypedInEnAreDetected' started at 2026-11-27 11:23:28.024
+Test Case 'DetectorTests.testShortRussianWordsTypedInEnAreDetected' passed (0.0 seconds)
+Test Case 'DetectorTests.testShortWordCaseSurvivesConversionEndToEnd' started at 2026-11-27 11:23:28.025
+Test Case 'DetectorTests.testShortWordCaseSurvivesConversionEndToEnd' passed (0.0 seconds)
+Test Case 'DetectorTests.testSingleLetterWordsRespectConfirmingContext' started at 2026-11-27 11:23:28.025
+Test Case 'DetectorTests.testSingleLetterWordsRespectConfirmingContext' passed (0.001 seconds)
+Test Case 'DetectorTests.testStrictValidWordsAndExplicitShortAmbiguitiesUseKeyboopContext' started at 2026-11-27 11:23:28.026
+Test Case 'DetectorTests.testStrictValidWordsAndExplicitShortAmbiguitiesUseKeyboopContext' passed (0.001 seconds)
+Test Case 'DetectorTests.testValidShortWordsAreLeftAloneWithoutContext' started at 2026-11-27 11:23:28.027
+Test Case 'DetectorTests.testValidShortWordsAreLeftAloneWithoutContext' passed (0.101 seconds)
+Test Suite 'DetectorTests' passed at 2026-11-27 11:23:28.128
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.415 (0.415) seconds
+Test Suite 'DictationTests' started at 2026-11-27 11:23:28.128
+Test Case 'DictationTests.testFailureEmptyResultAndRetry' started at 2026-11-27 11:23:28.128
+Test Case 'DictationTests.testFailureEmptyResultAndRetry' passed (0.0 seconds)
+Test Case 'DictationTests.testHoldGestureSuppressesAutorepeatAndMatchingKeyUpAfterModifierRelease' started at 2026-11-27 11:23:28.128
+Test Case 'DictationTests.testHoldGestureSuppressesAutorepeatAndMatchingKeyUpAfterModifierRelease' passed (0.0 seconds)
+Test Case 'DictationTests.testHoldReleaseAndLateCompletion' started at 2026-11-27 11:23:28.128
+Test Case 'DictationTests.testHoldReleaseAndLateCompletion' passed (0.0 seconds)
+Test Case 'DictationTests.testHotkeyValidationRejectsBareKeysAndOverlappingModifierGestures' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testHotkeyValidationRejectsBareKeysAndOverlappingModifierGestures' passed (0.0 seconds)
+Test Case 'DictationTests.testMissedModifierReleaseDoesNotConsumeAnUnrelatedKey' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testMissedModifierReleaseDoesNotConsumeAnUnrelatedKey' passed (0.0 seconds)
+Test Case 'DictationTests.testModelControlCharactersCannotSubmitOrTabAway' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testModelControlCharactersCannotSubmitOrTabAway' passed (0.0 seconds)
+Test Case 'DictationTests.testModifierOnlyHoldAndEscapeCannotRestartUntilRelease' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testModifierOnlyHoldAndEscapeCannotRestartUntilRelease' passed (0.0 seconds)
+Test Case 'DictationTests.testReleaseBeforeMicrophoneStartsNeverRecords' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testReleaseBeforeMicrophoneStartsNeverRecords' passed (0.0 seconds)
+Test Case 'DictationTests.testRepeatedPressDoesNotRestartSession' started at 2026-11-27 11:23:28.129
+Test Case 'DictationTests.testRepeatedPressDoesNotRestartSession' passed (0.0 seconds)
+Test Case 'DictationTests.testResetAfterDictationPreventsUndoAndNextSpaceCorrection' started at 2026-11-27 11:23:28.130
+Test Case 'DictationTests.testResetAfterDictationPreventsUndoAndNextSpaceCorrection' passed (0.0 seconds)
+Test Case 'DictationTests.testResetAfterLostKeyUpPreservesOrdinarySpaceAndNextHold' started at 2026-11-27 11:23:28.130
+Test Case 'DictationTests.testResetAfterLostKeyUpPreservesOrdinarySpaceAndNextHold' passed (0.0 seconds)
+Test Case 'DictationTests.testResetClearsCancelledModifierHoldAwaitingUnobservedRelease' started at 2026-11-27 11:23:28.130
+Test Case 'DictationTests.testResetClearsCancelledModifierHoldAwaitingUnobservedRelease' passed (0.0 seconds)
+Test Case 'DictationTests.testSetupCompletionRequiresNewHoldEvenWhenStillHeld' started at 2026-11-27 11:23:28.130
+Test Case 'DictationTests.testSetupCompletionRequiresNewHoldEvenWhenStillHeld' passed (0.0 seconds)
+Test Suite 'DictationTests' passed at 2026-11-27 11:23:28.130
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'EngineCoreTests' started at 2026-11-27 11:23:28.130
+Test Case 'EngineCoreTests.testAutoSwitchOffSilencesDetectorButOptionStillWorks' started at 2026-11-27 11:23:28.130
+Test Case 'EngineCoreTests.testAutoSwitchOffSilencesDetectorButOptionStillWorks' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testCaretJumpProtectsEditedFragmentOnlyUntilFirstBoundary' started at 2026-11-27 11:23:28.131
+Test Case 'EngineCoreTests.testCaretJumpProtectsEditedFragmentOnlyUntilFirstBoundary' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testCorrectionOnlyAtWordBoundaryNotMidWord' started at 2026-11-27 11:23:28.131
+Test Case 'EngineCoreTests.testCorrectionOnlyAtWordBoundaryNotMidWord' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testLegacyModeKeepsAlreadyTypedSeparatorInReplacement' started at 2026-11-27 11:23:28.131
+Test Case 'EngineCoreTests.testLegacyModeKeepsAlreadyTypedSeparatorInReplacement' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testLivePreservesSnippetAndItsCaseSensitivePrefix' started at 2026-11-27 11:23:28.131
+Test Case 'EngineCoreTests.testLivePreservesSnippetAndItsCaseSensitivePrefix' passed (0.003 seconds)
+Test Case 'EngineCoreTests.testLiveProposalUsesHighConfidenceAndDefersUnfinishedPunctuation' started at 2026-11-27 11:23:28.134
+Test Case 'EngineCoreTests.testLiveProposalUsesHighConfidenceAndDefersUnfinishedPunctuation' passed (0.001 seconds)
+Test Case 'EngineCoreTests.testManualChoiceSurvivesLiveContinuationUntilBoundary' started at 2026-11-27 11:23:28.135
+Test Case 'EngineCoreTests.testManualChoiceSurvivesLiveContinuationUntilBoundary' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testOptionConvertsInProgressWordAndTogglesBack' started at 2026-11-27 11:23:28.135
+Test Case 'EngineCoreTests.testOptionConvertsInProgressWordAndTogglesBack' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testOptionConvertsLastCompletedWord' started at 2026-11-27 11:23:28.135
+Test Case 'EngineCoreTests.testOptionConvertsLastCompletedWord' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testOptionOutsideWindowDoesNotUndo' started at 2026-11-27 11:23:28.135
+Test Case 'EngineCoreTests.testOptionOutsideWindowDoesNotUndo' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testOptionUndoesAutoCorrectionWithinWindowAndExcludes' started at 2026-11-27 11:23:28.136
+Test Case 'EngineCoreTests.testOptionUndoesAutoCorrectionWithinWindowAndExcludes' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testPausedStaysSilentAndDoesNotBuffer' started at 2026-11-27 11:23:28.136
+Test Case 'EngineCoreTests.testPausedStaysSilentAndDoesNotBuffer' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testResetPreventsCorrection' started at 2026-11-27 11:23:28.136
+Test Case 'EngineCoreTests.testResetPreventsCorrection' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testSnippetExpansionTakesPriorityOverDetector' started at 2026-11-27 11:23:28.136
+Test Case 'EngineCoreTests.testSnippetExpansionTakesPriorityOverDetector' passed (0.001 seconds)
+Test Case 'EngineCoreTests.testTechnicalFocusResetPreservesCaretEditGuard' started at 2026-11-27 11:23:28.137
+Test Case 'EngineCoreTests.testTechnicalFocusResetPreservesCaretEditGuard' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testTrackedOverflowStaysInvalidUntilBoundaryAndReset' started at 2026-11-27 11:23:28.138
+Test Case 'EngineCoreTests.testTrackedOverflowStaysInvalidUntilBoundaryAndReset' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testUndoBelowThresholdDoesNotExcludeButStillCorrects' started at 2026-11-27 11:23:28.138
+Test Case 'EngineCoreTests.testUndoBelowThresholdDoesNotExcludeButStillCorrects' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testUndoCountsAreIndependentPerWordAndCaseInsensitive' started at 2026-11-27 11:23:28.138
+Test Case 'EngineCoreTests.testUndoCountsAreIndependentPerWordAndCaseInsensitive' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testUndoOfLiveWordProtectsItsNextBoundary' started at 2026-11-27 11:23:28.139
+Test Case 'EngineCoreTests.testUndoOfLiveWordProtectsItsNextBoundary' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testUndoThresholdOfOneReproducesImmediateExclusion' started at 2026-11-27 11:23:28.139
+Test Case 'EngineCoreTests.testUndoThresholdOfOneReproducesImmediateExclusion' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testValidWordIsLeftUntouched' started at 2026-11-27 11:23:28.139
+Test Case 'EngineCoreTests.testValidWordIsLeftUntouched' passed (0.0 seconds)
+Test Case 'EngineCoreTests.testWrongLayoutWordIsCorrectedBeforeSeparatorIsDelivered' started at 2026-11-27 11:23:28.139
+Test Case 'EngineCoreTests.testWrongLayoutWordIsCorrectedBeforeSeparatorIsDelivered' passed (0.0 seconds)
+Test Suite 'EngineCoreTests' passed at 2026-11-27 11:23:28.139
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'HotkeyEngineTests' started at 2026-11-27 11:23:28.139
+Test Case 'HotkeyEngineTests.testConvertReproducesManualOption' started at 2026-11-27 11:23:28.139
+Test Case 'HotkeyEngineTests.testConvertReproducesManualOption' passed (0.0 seconds)
+Test Case 'HotkeyEngineTests.testConvertUndoStillHitsThresholdFromTask06' started at 2026-11-27 11:23:28.139
+Test Case 'HotkeyEngineTests.testConvertUndoStillHitsThresholdFromTask06' passed (0.0 seconds)
+Test Case 'HotkeyEngineTests.testToggleAutoFlipsAutoSwitch' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyEngineTests.testToggleAutoFlipsAutoSwitch' passed (0.0 seconds)
+Test Case 'HotkeyEngineTests.testToggleAutoOffThenBoundaryDoesNotAutoCorrect' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyEngineTests.testToggleAutoOffThenBoundaryDoesNotAutoCorrect' passed (0.0 seconds)
+Test Case 'HotkeyEngineTests.testToggleAutoWorksEvenWhenPaused' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyEngineTests.testToggleAutoWorksEvenWhenPaused' passed (0.0 seconds)
+Test Suite 'HotkeyEngineTests' passed at 2026-11-27 11:23:28.140
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HotkeyTests' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyTests.testCapsLockSingleModifier' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyTests.testCapsLockSingleModifier' passed (0.0 seconds)
+Test Case 'HotkeyTests.testCodableRoundTrip' started at 2026-11-27 11:23:28.140
+Test Case 'HotkeyTests.testCodableRoundTrip' passed (0.001 seconds)
+Test Case 'HotkeyTests.testDefaultConvertIsOption' started at 2026-11-27 11:23:28.141
+Test Case 'HotkeyTests.testDefaultConvertIsOption' passed (0.0 seconds)
+Test Case 'HotkeyTests.testDisplayName' started at 2026-11-27 11:23:28.141
+Test Case 'HotkeyTests.testDisplayName' passed (0.0 seconds)
+Test Case 'HotkeyTests.testEquatable' started at 2026-11-27 11:23:28.141
+Test Case 'HotkeyTests.testEquatable' passed (0.0 seconds)
+Test Case 'HotkeyTests.testKeyWithModifiersMatches' started at 2026-11-27 11:23:28.141
+Test Case 'HotkeyTests.testKeyWithModifiersMatches' passed (0.0 seconds)
+Test Case 'HotkeyTests.testSingleModifierMatchesExactlyAndNotWithExtraKeys' started at 2026-11-27 11:23:28.141
+Test Case 'HotkeyTests.testSingleModifierMatchesExactlyAndNotWithExtraKeys' passed (0.0 seconds)
+Test Suite 'HotkeyTests' passed at 2026-11-27 11:23:28.141
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'InputIntegrityTests' started at 2026-11-27 11:23:28.141
+Test Case 'InputIntegrityTests.testEnglishContextAndUserExclusionsPreserveSingleLetterLabels' started at 2026-11-27 11:23:28.141
+Test Case 'InputIntegrityTests.testEnglishContextAndUserExclusionsPreserveSingleLetterLabels' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testFailedUndoDoesNotTeachExclusionOrKeepStaleRegion' started at 2026-11-27 11:23:28.142
+Test Case 'InputIntegrityTests.testFailedUndoDoesNotTeachExclusionOrKeepStaleRegion' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testFreshContextCorrectsOriginalSingleLetterRegressionAtBoundary' started at 2026-11-27 11:23:28.142
+Test Case 'InputIntegrityTests.testFreshContextCorrectsOriginalSingleLetterRegressionAtBoundary' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testOldFailedTransactionCannotClearNewFieldBuffer' started at 2026-11-27 11:23:28.142
+Test Case 'InputIntegrityTests.testOldFailedTransactionCannotClearNewFieldBuffer' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testOldWordCannotBeRestoredAfterClickNavigationOrPause' started at 2026-11-27 11:23:28.142
+Test Case 'InputIntegrityTests.testOldWordCannotBeRestoredAfterClickNavigationOrPause' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testOzonAndCorrectSingleLettersAreNeverChanged' started at 2026-11-27 11:23:28.142
+Test Case 'InputIntegrityTests.testOzonAndCorrectSingleLettersAreNeverChanged' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testPhysicalKeysFollowDeliveredTabButNeverAnUnrelatedClick' started at 2026-11-27 11:23:28.143
+Test Case 'InputIntegrityTests.testPhysicalKeysFollowDeliveredTabButNeverAnUnrelatedClick' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testReplacementCarriesExactSourceForExecutorValidation' started at 2026-11-27 11:23:28.143
+Test Case 'InputIntegrityTests.testReplacementCarriesExactSourceForExecutorValidation' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testReplacementSourceRejectsSelectionMissingTextAndStalePrefix' started at 2026-11-27 11:23:28.143
+Test Case 'InputIntegrityTests.testReplacementSourceRejectsSelectionMissingTextAndStalePrefix' passed (0.101 seconds)
+Test Case 'InputIntegrityTests.testResetForgetsLanguageAndOldWordBeforeNewField' started at 2026-11-27 11:23:28.244
+Test Case 'InputIntegrityTests.testResetForgetsLanguageAndOldWordBeforeNewField' passed (0.0 seconds)
+Test Case 'InputIntegrityTests.testSubmissionDoesNotLeaveOldUndoInNewInput' started at 2026-11-27 11:23:28.244
+Test Case 'InputIntegrityTests.testSubmissionDoesNotLeaveOldUndoInNewInput' passed (0.0 seconds)
+Test Suite 'InputIntegrityTests' passed at 2026-11-27 11:23:28.244
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.103 (0.103) seconds
+Test Suite 'KeyMapTests' started at 2026-11-27 11:23:28.244
+Test Case 'KeyMapTests.testConvertEnToRuLowercase' started at 2026-11-27 11:23:28.244
+Test Case 'KeyMapTests.testConvertEnToRuLowercase' passed (0.0 seconds)
+Test Case 'KeyMapTests.testConvertKeepsCase' started at 2026-11-27 11:23:28.245
+Test Case 'KeyMapTests.testConvertKeepsCase' passed (0.0 seconds)
+Test Case 'KeyMapTests.testConvertLeavesUnmappedCharactersAlone' started at 2026-11-27 11:23:28.245
+Test Case 'KeyMapTests.testConvertLeavesUnmappedCharactersAlone' passed (0.0 seconds)
+Test Case 'KeyMapTests.testConvertPunctuationKeys' started at 2026-11-27 11:23:28.245
+Test Case 'KeyMapTests.testConvertPunctuationKeys' passed (0.0 seconds)
+Test Case 'KeyMapTests.testConvertRuToEnLowercase' started at 2026-11-27 11:23:28.245
+Test Case 'KeyMapTests.testConvertRuToEnLowercase' passed (0.0 seconds)
+Test Case 'KeyMapTests.testSelectionConversionMapsPhysicalPunctuationKeys' started at 2026-11-27 11:23:28.245
+Test Case 'KeyMapTests.testSelectionConversionMapsPhysicalPunctuationKeys' passed (0.1 seconds)
+Test Case 'KeyMapTests.testSelectionConversionPreservesMultilineCaseAndUnknownCharacters' started at 2026-11-27 11:23:28.346
+Test Case 'KeyMapTests.testSelectionConversionPreservesMultilineCaseAndUnknownCharacters' passed (0.101 seconds)
+Test Case 'KeyMapTests.testSelectionConversionUsesEnglishForMappedCyrillicEvenInMixedText' started at 2026-11-27 11:23:28.446
+Test Case 'KeyMapTests.testSelectionConversionUsesEnglishForMappedCyrillicEvenInMixedText' passed (0.0 seconds)
+Test Suite 'KeyMapTests' passed at 2026-11-27 11:23:28.447
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.202 (0.202) seconds
+Test Suite 'KeyboopDetectorTests' started at 2026-11-27 11:23:28.447
+Test Case 'KeyboopDetectorTests.testBoundaryAndLiveConversionPreservePunctuationAtTheirOwnSeams' started at 2026-11-27 11:23:28.447
+Test Case 'KeyboopDetectorTests.testBoundaryAndLiveConversionPreservePunctuationAtTheirOwnSeams' passed (0.001 seconds)
+Test Case 'KeyboopDetectorTests.testLiveDecisionDoesNotAdvancePhraseContextAndExceptionsArePerDetector' started at 2026-11-27 11:23:28.448
+Test Case 'KeyboopDetectorTests.testLiveDecisionDoesNotAdvancePhraseContextAndExceptionsArePerDetector' passed (0.0 seconds)
+Test Case 'KeyboopDetectorTests.testMissingAndCorruptResourcesDisableAutomaticDecisions' started at 2026-11-27 11:23:28.448
+Test Case 'KeyboopDetectorTests.testMissingAndCorruptResourcesDisableAutomaticDecisions' passed (0.106 seconds)
+Test Case 'KeyboopDetectorTests.testMixedWordRescueReachesThePublicBoundaryDecision' started at 2026-11-27 11:23:28.554
+Test Case 'KeyboopDetectorTests.testMixedWordRescueReachesThePublicBoundaryDecision' passed (0.001 seconds)
+Test Case 'KeyboopDetectorTests.testPinnedUpstreamDecisionsThroughThePublicAPI' started at 2026-11-27 11:23:28.555
+Test Case 'KeyboopDetectorTests.testPinnedUpstreamDecisionsThroughThePublicAPI' passed (0.022 seconds)
+Test Case 'KeyboopDetectorTests.testPreparationRequiresEveryTableAndDecisionsDoNotReadFiles' started at 2026-11-27 11:23:28.577
+Test Case 'KeyboopDetectorTests.testPreparationRequiresEveryTableAndDecisionsDoNotReadFiles' passed (1.272 seconds)
+Test Suite 'KeyboopDetectorTests' passed at 2026-11-27 11:23:29.849
+	 Executed 6 tests, with 0 failures (0 unexpected) in 1.403 (1.403) seconds
+Test Suite 'RussianPunctuationTests' started at 2026-11-27 11:23:29.849
+Test Case 'RussianPunctuationTests.testBoundaryKeepsSeparatorsAndUndoRestoresExactSource' started at 2026-11-27 11:23:29.849
+Test Case 'RussianPunctuationTests.testBoundaryKeepsSeparatorsAndUndoRestoresExactSource' passed (0.001 seconds)
+Test Case 'RussianPunctuationTests.testCorrectWordsTechnicalTokensAndPunctuationCannotTriggerCorrection' started at 2026-11-27 11:23:29.850
+Test Case 'RussianPunctuationTests.testCorrectWordsTechnicalTokensAndPunctuationCannotTriggerCorrection' passed (0.001 seconds)
+Test Case 'RussianPunctuationTests.testDefaultAndOrdinaryRussianKeepTheirExistingQuestionMark' started at 2026-11-27 11:23:29.851
+Test Case 'RussianPunctuationTests.testDefaultAndOrdinaryRussianKeepTheirExistingQuestionMark' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testExplicitSelectionMapsNativeSymbolPairsInBothDirections' started at 2026-11-27 11:23:29.852
+Test Case 'RussianPunctuationTests.testExplicitSelectionMapsNativeSymbolPairsInBothDirections' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testLiveConversionAndBoundaryDoNotCorrectTheSameWordTwice' started at 2026-11-27 11:23:29.852
+Test Case 'RussianPunctuationTests.testLiveConversionAndBoundaryDoNotCorrectTheSameWordTwice' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testManualOptionBeforeAndAfterBoundaryUsesSameProfile' started at 2026-11-27 11:23:29.853
+Test Case 'RussianPunctuationTests.testManualOptionBeforeAndAfterBoundaryUsesSameProfile' passed (0.0 seconds)
+Test Case 'RussianPunctuationTests.testRussianPCCorrectionUsesPhysicalPunctuationOnlyAfterLanguageDecision' started at 2026-11-27 11:23:29.853
+Test Case 'RussianPunctuationTests.testRussianPCCorrectionUsesPhysicalPunctuationOnlyAfterLanguageDecision' passed (0.001 seconds)
+Test Suite 'RussianPunctuationTests' passed at 2026-11-27 11:23:29.854
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'SemVerTests' started at 2026-11-27 11:23:29.854
+Test Case 'SemVerTests.testDifferentLength' started at 2026-11-27 11:23:29.854
+Test Case 'SemVerTests.testDifferentLength' passed (0.0 seconds)
+Test Case 'SemVerTests.testEqual' started at 2026-11-27 11:23:29.854
+Test Case 'SemVerTests.testEqual' passed (0.0 seconds)
+Test Case 'SemVerTests.testGarbageComponentIsZero' started at 2026-11-27 11:23:29.855
+Test Case 'SemVerTests.testGarbageComponentIsZero' passed (0.0 seconds)
+Test Case 'SemVerTests.testGreaterAndLess' started at 2026-11-27 11:23:29.855
+Test Case 'SemVerTests.testGreaterAndLess' passed (0.0 seconds)
+Test Case 'SemVerTests.testNumericNotLexicographic' started at 2026-11-27 11:23:29.855
+Test Case 'SemVerTests.testNumericNotLexicographic' passed (0.0 seconds)
+Test Case 'SemVerTests.testTrimsWhitespace' started at 2026-11-27 11:23:29.855
+Test Case 'SemVerTests.testTrimsWhitespace' passed (0.0 seconds)
+Test Suite 'SemVerTests' passed at 2026-11-27 11:23:29.855
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ShortWordsTests' started at 2026-11-27 11:23:29.855
+Test Case 'ShortWordsTests.testCollisionSetIsExactlyTheDocumentedOne' started at 2026-11-27 11:23:29.855
+Test Case 'ShortWordsTests.testCollisionSetIsExactlyTheDocumentedOne' passed (0.001 seconds)
+Test Case 'ShortWordsTests.testContainsIsCaseInsensitive' started at 2026-11-27 11:23:29.857
+Test Case 'ShortWordsTests.testContainsIsCaseInsensitive' passed (0.0 seconds)
+Test Case 'ShortWordsTests.testDictionariesAreLargeEnoughAndShort' started at 2026-11-27 11:23:29.857
+Test Case 'ShortWordsTests.testDictionariesAreLargeEnoughAndShort' passed (0.0 seconds)
+Test Suite 'ShortWordsTests' passed at 2026-11-27 11:23:29.857
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'SnippetStoreTests' started at 2026-11-27 11:23:29.857
+Test Case 'SnippetStoreTests.testCorruptJSONMeansEmptySet' started at 2026-11-27 11:23:29.857
+Test Case 'SnippetStoreTests.testCorruptJSONMeansEmptySet' passed (0.002 seconds)
+Test Case 'SnippetStoreTests.testLoadsSnippetsFromJSONAndExpands' started at 2026-11-27 11:23:29.859
+Test Case 'SnippetStoreTests.testLoadsSnippetsFromJSONAndExpands' passed (0.002 seconds)
+Test Case 'SnippetStoreTests.testMissingFileMeansEmptySet' started at 2026-11-27 11:23:29.861
+Test Case 'SnippetStoreTests.testMissingFileMeansEmptySet' passed (0.0 seconds)
+Test Case 'SnippetStoreTests.testReloadReplacesPreviousSetOnCorruptFile' started at 2026-11-27 11:23:29.861
+Test Case 'SnippetStoreTests.testReloadReplacesPreviousSetOnCorruptFile' passed (0.002 seconds)
+Test Suite 'SnippetStoreTests' passed at 2026-11-27 11:23:29.864
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'WordBufferTests' started at 2026-11-27 11:23:29.864
+Test Case 'WordBufferTests.testAppendAccumulatesWord' started at 2026-11-27 11:23:29.864
+Test Case 'WordBufferTests.testAppendAccumulatesWord' passed (0.0 seconds)
+Test Case 'WordBufferTests.testBackspaceRemovesLastCharAndSurvivesEmptyWord' started at 2026-11-27 11:23:29.864
+Test Case 'WordBufferTests.testBackspaceRemovesLastCharAndSurvivesEmptyWord' passed (0.0 seconds)
+Test Case 'WordBufferTests.testBoundaryAndResetClearWord' started at 2026-11-27 11:23:29.864
+Test Case 'WordBufferTests.testBoundaryAndResetClearWord' passed (0.0 seconds)
+Test Suite 'WordBufferTests' passed at 2026-11-27 11:23:29.864
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'WordCoverageTests' started at 2026-11-27 11:23:29.864
+Test Case 'WordCoverageTests.testAuditedLexicalGapsAndValidWordsAcrossCaseAndContext' started at 2026-11-27 11:23:29.864
+Test Case 'WordCoverageTests.testAuditedLexicalGapsAndValidWordsAcrossCaseAndContext' passed (0.04 seconds)
+Test Case 'WordCoverageTests.testEnglishLabelsFollowPinnedClassifiersThroughTheEngine' started at 2026-11-27 11:23:29.904
+Test Case 'WordCoverageTests.testEnglishLabelsFollowPinnedClassifiersThroughTheEngine' passed (0.001 seconds)
+Test Case 'WordCoverageTests.testEveryRussianSingleLetterWordUsesTheSameContextRule' started at 2026-11-27 11:23:29.906
+Test Case 'WordCoverageTests.testEveryRussianSingleLetterWordUsesTheSameContextRule' passed (0.003 seconds)
+Test Case 'WordCoverageTests.testExclusionsProtectWholeTokenAndBareCoreAcrossCase' started at 2026-11-27 11:23:29.909
+Test Case 'WordCoverageTests.testExclusionsProtectWholeTokenAndBareCoreAcrossCase' passed (0.002 seconds)
+Test Case 'WordCoverageTests.testIdentifiersAndValidPunctuatedWordsStayIntact' started at 2026-11-27 11:23:29.911
+Test Case 'WordCoverageTests.testIdentifiersAndValidPunctuatedWordsStayIntact' passed (0.003 seconds)
+Test Case 'WordCoverageTests.testKeyboopCollisionsProtectValidSourcesAndOnlyForceDocumentedPairs' started at 2026-11-27 11:23:29.915
+Test Case 'WordCoverageTests.testKeyboopCollisionsProtectValidSourcesAndOnlyForceDocumentedPairs' passed (0.005 seconds)
+Test Case 'WordCoverageTests.testKeyboopNormalizesEdgesBeforeLanguageDetection' started at 2026-11-27 11:23:29.920
+Test Case 'WordCoverageTests.testKeyboopNormalizesEdgesBeforeLanguageDetection' passed (0.002 seconds)
+Test Case 'WordCoverageTests.testNewlineAndTabClearKeyboopClassifierContext' started at 2026-11-27 11:23:29.921
+Test Case 'WordCoverageTests.testNewlineAndTabClearKeyboopClassifierContext' passed (0.0 seconds)
+Test Case 'WordCoverageTests.testResetPauseAndDisabledAutocorrectionKeepNewTokensUntouched' started at 2026-11-27 11:23:29.922
+Test Case 'WordCoverageTests.testResetPauseAndDisabledAutocorrectionKeepNewTokensUntouched' passed (0.0 seconds)
+Test Case 'WordCoverageTests.testSafeWrappersPreservePhysicalLettersAndLanguageContext' started at 2026-11-27 11:23:29.922
+Test Case 'WordCoverageTests.testSafeWrappersPreservePhysicalLettersAndLanguageContext' passed (0.001 seconds)
+Test Case 'WordCoverageTests.testWrappedCorrectionsKeepExactSourceAndSeparator' started at 2026-11-27 11:23:29.923
+Test Case 'WordCoverageTests.testWrappedCorrectionsKeepExactSourceAndSeparator' passed (0.002 seconds)
+Test Case 'WordCoverageTests.testWrappedUndoLearnsExactTokenAndCanBeDiscarded' started at 2026-11-27 11:23:29.926
+Test Case 'WordCoverageTests.testWrappedUndoLearnsExactTokenAndCanBeDiscarded' passed (0.0 seconds)
+Test Suite 'WordCoverageTests' passed at 2026-11-27 11:23:29.926
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.062 (0.062) seconds
+Test Suite 'debug.xctest' passed at 2026-11-27 11:23:29.926
+	 Executed 117 tests, with 0 failures (0 unexpected) in 2.211 (2.211) seconds
+Test Suite 'All tests' passed at 2026-11-27 11:23:29.926
+	 Executed 117 tests, with 0 failures (0 unexpected) in 2.211 (2.211) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

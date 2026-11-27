@@ -1,0 +1,266 @@
+[
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/KeyboardEnvironment.swift",
+    "source_sha256": "fe819e5128a65674823ff83ffa76aa4b9977110d07bd4b0633a0daf441e4c19f",
+    "compiled_sha256": "32966a593bad1e4af1be1303f104ba9d395df095d4ad43bc76d5dc658b4e2b7c",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/TrackedInputBatch.swift",
+    "source_sha256": "b7862142498d8d877e28ca150c713705d2d038051508409cfad044456f9941df",
+    "compiled_sha256": "b56ee3dee34e4e93debfa0161fc472b610e0873140e866cb7b7dcc419ed3ab1c",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/Engine.swift",
+    "source_sha256": "d397b07e0e8f08215443102d8c897564efbecded5bb00b7c9ec16b3d8f974302",
+    "compiled_sha256": "846fb1c86b21c2daa9639ed46d85b31ce0bd981e7e978b3b8ba6db31508f2f1a",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/Config.swift",
+    "source_sha256": "51cdf5b639e7f9d8b00c15878b8484ce79f05d9115e6f533b7d84867cc86850a",
+    "compiled_sha256": "51cdf5b639e7f9d8b00c15878b8484ce79f05d9115e6f533b7d84867cc86850a",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/InputFocusGuard.swift",
+    "source_sha256": "ee27386e519e0b806f5b4aa1485e0aa8d6835b7b6d47b2335a50a3ea8178d3ec",
+    "compiled_sha256": "d0e21001d69e3dbd853b87d2e2e094c5a5ae43b93320a8d87471f58d3a50891a",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/Typist.swift",
+    "source_sha256": "5aa742d1e2945fc0e16ca9b68981b3b28c5ccba3ea4f8e1c650896323ef7710d",
+    "compiled_sha256": "d333d34036ea33cb42072918ba78842ff98e1a31541339b3c8af45e9f6f72a7c",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/SelectionConverter.swift",
+    "source_sha256": "b4dd903116a9fa42c0a5deb6cf2e93343e654c6ff468946f51da44cfd9bc1fdf",
+    "compiled_sha256": "b4dd903116a9fa42c0a5deb6cf2e93343e654c6ff468946f51da44cfd9bc1fdf",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/SecureInput.swift",
+    "source_sha256": "257c71bedc4ce22aafbd9ee3c190c4152ca378060abb5a2b4e999af4ef6a3dac",
+    "compiled_sha256": "d8307cda65dfc58a47a8e302e5f16486e0f702ec8e55198f8afd73d5cd3f9ef4",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/FrontApp.swift",
+    "source_sha256": "0df5a55050df15bb44327319c9290c345fd69fe5118b3d15b78645ae24103566",
+    "compiled_sha256": "1af4a2a4f69f98f9ebac55db643f06472145d42e55e912784180b482771b5180",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/EventTap.swift",
+    "source_sha256": "8a7f1d90229d67ea57f29c921919af20ce7c339150a4b87c3d04d45a5c8eba16",
+    "compiled_sha256": "24a9eb6cce2bfdebf1212000ced9be70c1674d935d302c567485bf52879bd06b",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/KeyTranslator.swift",
+    "source_sha256": "317cf6e8d4b5f58afa687fb74def74a4ddd8f63ef9c96f8d5e45c0d99f2ff429",
+    "compiled_sha256": "4553e476462c2b17681ceb357e73913b9a66983dff435fa1a7ce24c9446cad4d",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/KeyStroke.swift",
+    "source_sha256": "0fa89331adac1885773b92f44bf0f766a5a669a213e9179d2e0d21bc1f00e001",
+    "compiled_sha256": "0fa89331adac1885773b92f44bf0f766a5a669a213e9179d2e0d21bc1f00e001",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/LayoutSwitcher.swift",
+    "source_sha256": "4ce96cad26e92bc3fba16544fb78e0699862ba468b44bd51c45a591491083906",
+    "compiled_sha256": "7b77ce12837112355bd5113271889028029d1a24ec84e700d12abb24764d1768",
+    "transformed": true
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/Speech/DictationTarget.swift",
+    "source_sha256": "8f059b239184a76de2252ca187321482ad605dd4595e6ed2bb3e686503199dfc",
+    "compiled_sha256": "8f059b239184a76de2252ca187321482ad605dd4595e6ed2bb3e686503199dfc",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/Speech/DictationCoordinator.swift",
+    "source_sha256": "2a7ca365800eb47949f1868964fe019c9fa2e544844422028aa9aa1179846017",
+    "compiled_sha256": "2a7ca365800eb47949f1868964fe019c9fa2e544844422028aa9aa1179846017",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/Speech/DictationRecorder.swift",
+    "source_sha256": "2380c3d42d17055eb96a4d4caf00d60e242d5618608cb9e9217bd06ccb1d0667",
+    "compiled_sha256": "2380c3d42d17055eb96a4d4caf00d60e242d5618608cb9e9217bd06ccb1d0667",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/SpeechModelStore.swift",
+    "source_sha256": "7b6e31832325143f447bce467f6291e6f532fd07eb016e74966a52d18cb6f841",
+    "compiled_sha256": "7b6e31832325143f447bce467f6291e6f532fd07eb016e74966a52d18cb6f841",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/System/SpeechRecognitionProcess.swift",
+    "source_sha256": "a68a8ab751952670c72f0062589be2f9c2da0ee052c30db08bfaeb6358d126de",
+    "compiled_sha256": "a68a8ab751952670c72f0062589be2f9c2da0ee052c30db08bfaeb6358d126de",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/UI/DictationPanel.swift",
+    "source_sha256": "35c5008a9cf57ea8baeb4af7f9fba4ded557533569dffd846f5e038069824306",
+    "compiled_sha256": "35c5008a9cf57ea8baeb4af7f9fba4ded557533569dffd846f5e038069824306",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/UI/ConversionNotice.swift",
+    "source_sha256": "4cfae3abbf1723d8c1e1de44d6dc9dcb4a4b1f76477750825c7b774fea980341",
+    "compiled_sha256": "4cfae3abbf1723d8c1e1de44d6dc9dcb4a4b1f76477750825c7b774fea980341",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/MacLayoutSwitcher/UI/Sounds.swift",
+    "source_sha256": "67bf882882724354607f230cdb5bddd0ac9e82ee02a6ff1423aff4d6915db7ce",
+    "compiled_sha256": "67bf882882724354607f230cdb5bddd0ac9e82ee02a6ff1423aff4d6915db7ce",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Detector.swift",
+    "source_sha256": "7532727a60f0914d95313ae59307631221459ecdbb609cf8649476f687ad8707",
+    "compiled_sha256": "7532727a60f0914d95313ae59307631221459ecdbb609cf8649476f687ad8707",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/DictationSession.swift",
+    "source_sha256": "618e87f89fac5c2bd7867e6652f09f94212c46bd7b3fc18feeba2e088ae8af47",
+    "compiled_sha256": "618e87f89fac5c2bd7867e6652f09f94212c46bd7b3fc18feeba2e088ae8af47",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/EngineCore.swift",
+    "source_sha256": "d15346ebe187a19f321f866eafa3e388c04ff08f1c6e6ccf17f9ebc5688ae8ec",
+    "compiled_sha256": "d15346ebe187a19f321f866eafa3e388c04ff08f1c6e6ccf17f9ebc5688ae8ec",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/ExtraWords.swift",
+    "source_sha256": "a84118f35a743933061672f752c3a2a41c3dbe759ce040da712e53f3f903cd5b",
+    "compiled_sha256": "a84118f35a743933061672f752c3a2a41c3dbe759ce040da712e53f3f903cd5b",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Hotkey.swift",
+    "source_sha256": "70ac4c31684cc84f290df9e6b985842ce11e912425a22a42a32a73d4f59c84ce",
+    "compiled_sha256": "70ac4c31684cc84f290df9e6b985842ce11e912425a22a42a32a73d4f59c84ce",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/InputReplayPolicy.swift",
+    "source_sha256": "ab91695f1873fe91e2f71d1e2b304c759e3fd4127a133c5c7bf6bf86aa9222ee",
+    "compiled_sha256": "ab91695f1873fe91e2f71d1e2b304c759e3fd4127a133c5c7bf6bf86aa9222ee",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/KeyMap.swift",
+    "source_sha256": "2db9f45859b414eb58568e4a05ab71dca38203bcf1e81b5c2ff0752e7b0b90d4",
+    "compiled_sha256": "2db9f45859b414eb58568e4a05ab71dca38203bcf1e81b5c2ff0752e7b0b90d4",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/KeyboopKeymap.swift",
+    "source_sha256": "3a2e9f2600b885b1b09542578e0b00d36482a77898bcf2a7710daeae96dd3a28",
+    "compiled_sha256": "3a2e9f2600b885b1b09542578e0b00d36482a77898bcf2a7710daeae96dd3a28",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Lang.swift",
+    "source_sha256": "e02b7c4ad469735b92531f5585c7f5c2ffb7e390a33fe7bde475850a6948fb26",
+    "compiled_sha256": "e02b7c4ad469735b92531f5585c7f5c2ffb7e390a33fe7bde475850a6948fb26",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/LayoutData.swift",
+    "source_sha256": "2aa0405af5a1c4888b4b8fac380ff13c727df43a2f46f8d863a8dfb04f20d0eb",
+    "compiled_sha256": "2aa0405af5a1c4888b4b8fac380ff13c727df43a2f46f8d863a8dfb04f20d0eb",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/LayoutDetector.swift",
+    "source_sha256": "43b856a564d564ca21b887331e68f6a3be7a80a6b1abbb6e6efe7e7118395800",
+    "compiled_sha256": "43b856a564d564ca21b887331e68f6a3be7a80a6b1abbb6e6efe7e7118395800",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/ReplacementSource.swift",
+    "source_sha256": "69edae07bb47abd48dd923420e11616f714eead8d4c48fed55ca303b8eb47f5f",
+    "compiled_sha256": "69edae07bb47abd48dd923420e11616f714eead8d4c48fed55ca303b8eb47f5f",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/KEYBOOP_LICENSE.txt",
+    "source_sha256": "885b18ae62a96210f9903246bd160162937c71915680bed81f3c2b02e544fd6a",
+    "compiled_sha256": "885b18ae62a96210f9903246bd160162937c71915680bed81f3c2b02e544fd6a",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/KEYBOOP_PROVENANCE.json",
+    "source_sha256": "6d227162fa6d38bed49b75d69de7e85852b9a276a0b959df274c04aed312932a",
+    "compiled_sha256": "6d227162fa6d38bed49b75d69de7e85852b9a276a0b959df274c04aed312932a",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/KEYSWITCHER_LICENSE.txt",
+    "source_sha256": "383a1b56e5d0ca2af75cadfc797b842dd37a351574d4f8a2141d8c7c18b5b1e3",
+    "compiled_sha256": "383a1b56e5d0ca2af75cadfc797b842dd37a351574d4f8a2141d8c7c18b5b1e3",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/trigrams_en.json",
+    "source_sha256": "681b522337091c1518cdc8ea6a8654681fabd3a8356d59be49e98c441db469bf",
+    "compiled_sha256": "681b522337091c1518cdc8ea6a8654681fabd3a8356d59be49e98c441db469bf",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/trigrams_ru.json",
+    "source_sha256": "69056ac090486cfe6746b8910fa3dc1f45182bd47f5d08ee0b3688ad7d94adb3",
+    "compiled_sha256": "69056ac090486cfe6746b8910fa3dc1f45182bd47f5d08ee0b3688ad7d94adb3",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/words_en.json",
+    "source_sha256": "1d16ce0065f60c0126ec24bf62179780c4203bb485eb1dcaa81e7e6b7385ee98",
+    "compiled_sha256": "1d16ce0065f60c0126ec24bf62179780c4203bb485eb1dcaa81e7e6b7385ee98",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/Resources/words_ru.json",
+    "source_sha256": "704f45617f2b9aeea99e3abc21b0d2a3e795ab98a95d90292c8b04e7f962c4d2",
+    "compiled_sha256": "704f45617f2b9aeea99e3abc21b0d2a3e795ab98a95d90292c8b04e7f962c4d2",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/SemVer.swift",
+    "source_sha256": "26bd1ae36c2429505a80b14fe317d60c9c16cacd1bb5459f8586fd1330538e9e",
+    "compiled_sha256": "26bd1ae36c2429505a80b14fe317d60c9c16cacd1bb5459f8586fd1330538e9e",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/ShortWords.swift",
+    "source_sha256": "570a7db73f487247bb147cc11efa055ea06d25f7740894d00536394c21675613",
+    "compiled_sha256": "570a7db73f487247bb147cc11efa055ea06d25f7740894d00536394c21675613",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/SnippetStore.swift",
+    "source_sha256": "da55267ec6ec1135c1d89672b555bcf4b3b0627d6f3cd62abfcd8afd882f8eaa",
+    "compiled_sha256": "da55267ec6ec1135c1d89672b555bcf4b3b0627d6f3cd62abfcd8afd882f8eaa",
+    "transformed": false
+  },
+  {
+    "source": "/private/tmp/mls-next-rupc-20261127/Sources/SwitcherCore/WordBuffer.swift",
+    "source_sha256": "b114b36c5c27a952e4eaeb903a54c578b559bc032b1a59e5826e843689cf8042",
+    "compiled_sha256": "b114b36c5c27a952e4eaeb903a54c578b559bc032b1a59e5826e843689cf8042",
+    "transformed": false
+  }
+]
