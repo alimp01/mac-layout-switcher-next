@@ -48,19 +48,19 @@ window.STATE =
       "id": "build",
       "status": "active",
       "startedAt": "2026-08-29T03:52:30+00:00",
-      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
+      "note": "Next1.5.4 G36 published/installed; both reviews0, Linux118/0, native/package passed; physical punctuation acceptance and historical G33/G35 cases pending"
     },
     {
       "id": "review",
       "status": "pending",
       "startedAt": "2026-10-08T04:45:11.080956+00:00",
-      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
+      "note": "Next1.5.4 G36 published/installed; both reviews0, Linux118/0, native/package passed; physical punctuation acceptance and historical G33/G35 cases pending"
     },
     {
       "id": "final",
       "status": "pending",
       "startedAt": "2026-08-29T05:25:00+00:00",
-      "note": "G36/T41 Russian PC punctuation V3 in progress; Next1.5.3 remains installed/published; historical G33/G35 live cases pending"
+      "note": "Next1.5.4 G36 published/installed; both reviews0, Linux118/0, native/package passed; physical punctuation acceptance and historical G33/G35 cases pending"
     }
   ],
   "requirements": {
@@ -1014,7 +1014,8 @@ window.STATE =
       ],
       "status": "in-progress",
       "blockedBy": [],
-      "note": "V3 code/reviews/118tests/native/fullspeech/mountedDMG passed; release/install and physical punctuation acceptance pending"
+      "note": "Code/reviews/118tests/native/fullspeech/mountedDMG/main/archive/install verified; physical punctuation acceptance pending",
+      "commit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d"
     }
   ],
   "singlePass": null,
@@ -1023,7 +1024,8 @@ window.STATE =
     "failed": 0,
     "runtime": "Linux XCTest",
     "manifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
-    "note": "Actual final V3 full Linux118/0; final native matrix/default/repair/Option/caret and source-matched fullspeech/mountedDMG passed; physical punctuation acceptance pending"
+    "note": "Actual final V3 full Linux118/0; final native matrix/default/repair/Option/caret and source-matched fullspeech/mountedDMG passed; physical punctuation acceptance pending",
+    "commit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d"
   },
   "debt": {
     "placeholders": [],
@@ -1183,34 +1185,37 @@ window.STATE =
     "drift": []
   },
   "manualAcceptance": {
-    "version": "1.5.3",
-    "status": "partial-pass",
-    "passed": "Safari ya.ru selected мзт + physical Option → vpn",
-    "answer": "Получилось vpn",
-    "date": "2026-11-10",
-    "pending": "Codex command palette; G33 Safari freshly typed шорты кмсф + Option without selection",
-    "limit": "Explicit user confirmation; no independent AX-after, test tab already closed; synthetic CUA attempts inconclusive"
+    "version": "1.5.4",
+    "status": "pending",
+    "scope": "ABC ghbdtn then physical Shift+/ and Space should yield привет,",
+    "askedAt": "2026-11-27",
+    "note": "Installed and running; process launch is not permission/trust or real keyboard acceptance. User question pending."
   },
   "release": {
-    "version": "1.5.3",
-    "codeCommit": "8a8907a864773f36869e6364ecf4f207df653b45",
-    "binarySHA256": "eebf61e3d083335b0be8b823d95337991994cbe54beba58411394b65524e47ef",
-    "helperSHA256": "c539b4c438370c08631ebb3dca3f83379286685e255ac5084b2f3b4a240fdffd",
-    "dmgSHA256": "92238fd5392e8adce2b1d28a71fbf07fd0f7a23edfca12dffbe66f79ffc22ab6",
-    "dmgBytes": 12227045,
-    "bundleID": "space.alimp.maclayoutswitcher.next",
-    "mountedVerified": true,
-    "deepStrictVerified": true,
+    "version": "1.5.4",
+    "reviewedManifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
+    "buildInputsSHA256": "bb4ca0086d14531c47ecff8584d5ff1c767a1d1150fa73ad19620f324f78dca5",
     "allBundledFilesVerified": 23,
-    "reviewedManifestSHA256": "91e702f8767fd0b6bc604b48fe88c275e9eb0c404c4f7498dd98444f183b5337",
-    "liveAcceptance": "Safari selected мзт + physical Option → vpn confirmed by user; Codex palette/fresh Safari unproven",
-    "status": "published and installed; Safari selected-text physical Option passed",
+    "deepStrictVerified": true,
+    "mountedVerified": true,
+    "bundleID": "space.alimp.maclayoutswitcher.next",
+    "binarySHA256": "d968c163bfec1601e7a128086c556f74a32de128c30929319c0348bda48211c4",
+    "dmgSHA256": "defe586aff16beb400ca7635a4892d71b2b10267ce9ccef1744d7028786d436e",
+    "dmgBytes": 12228396,
     "installedPath": "/Applications/MacLayoutSwitcherNext.app",
-    "installedPID": 80333,
+    "oldVersion": "1.5.3",
+    "oldPIDs": [
+      5370
+    ],
+    "installedPID": 79793,
+    "backup": "/Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app",
+    "codeCommit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
+    "physicalAcceptance": "pending; process running does not prove TCC permission or real keyboard acceptance",
+    "helperSHA256": "00f2c7ce5187ef8c793d245ec1ec759c47404d30c331843065abb212b2ce4e6c",
+    "status": "published and installed; Russian PC punctuation physical acceptance pending",
     "repository": "alimp01/mac-layout-switcher-next",
-    "artifact": "MacLayoutSwitcherNext-1.5.3.dmg",
-    "backup": "/Applications/.MacLayoutSwitcherNext-T40-raxhghuz/previous.app",
-    "publication": "Next main and separate update archive; first publication receipt4a8fd17 in audit, final metadata archive verification in workspace outputs"
+    "artifact": "MacLayoutSwitcherNext-1.5.4.dmg",
+    "publication": "Code main/rawVERSION/public HTTPS archive/PAX/all738 Git blobs and modes verified; final metadata archive receipt in workspace outputs"
   },
   "wordCoverageAudit": {
     "independentRU": 459,
@@ -1615,16 +1620,50 @@ window.STATE =
   "russianPCPunctuationAudit": {
     "ticket": "41",
     "baseline": "5062997a29c00d291a6507272f7d50b6ee2c16a6",
-    "status": "code-reviewed and validated; release/install pending",
+    "status": "published and installed; physical punctuation acceptance pending",
     "reported": "ABC Shift+/ ? must become comma in corrected Russian text",
     "sources": "User screenshot ABC + Русская — ПК",
     "candidateVersion": "1.5.4",
     "evidence": "2026-08-29-mac-layout-switcher/audit/russian-pc-punctuation",
-    "physicalAcceptance": "pending",
+    "physicalAcceptance": "pending; one physical ABC ghbdtn + Shift+/ + Space question asked",
     "publishedVersion": "1.5.3",
     "manifestSHA256": "d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6",
     "reviews": "Spec APPROVE0 / Standards APPROVE0",
     "native": "final matrix + complete existing Next modes PASS; independent identical completion-gap RED→GREEN",
-    "linux": "118/0 actual final V3 full run"
+    "linux": "118/0 actual final V3 full run",
+    "codeCommit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
+    "version": "1.5.4",
+    "installedPID": 79793,
+    "publicCodeArchiveSHA256": "6076dce04838a0222f1e56d13264f6409f4d4945a974bada4e15adae4ddfdbb2"
+  },
+  "previousNext153Release": {
+    "version": "1.5.3",
+    "codeCommit": "8a8907a864773f36869e6364ecf4f207df653b45",
+    "binarySHA256": "eebf61e3d083335b0be8b823d95337991994cbe54beba58411394b65524e47ef",
+    "helperSHA256": "c539b4c438370c08631ebb3dca3f83379286685e255ac5084b2f3b4a240fdffd",
+    "dmgSHA256": "92238fd5392e8adce2b1d28a71fbf07fd0f7a23edfca12dffbe66f79ffc22ab6",
+    "dmgBytes": 12227045,
+    "bundleID": "space.alimp.maclayoutswitcher.next",
+    "mountedVerified": true,
+    "deepStrictVerified": true,
+    "allBundledFilesVerified": 23,
+    "reviewedManifestSHA256": "91e702f8767fd0b6bc604b48fe88c275e9eb0c404c4f7498dd98444f183b5337",
+    "liveAcceptance": "Safari selected мзт + physical Option → vpn confirmed by user; Codex palette/fresh Safari unproven",
+    "status": "published and installed; Safari selected-text physical Option passed",
+    "installedPath": "/Applications/MacLayoutSwitcherNext.app",
+    "installedPID": 80333,
+    "repository": "alimp01/mac-layout-switcher-next",
+    "artifact": "MacLayoutSwitcherNext-1.5.3.dmg",
+    "backup": "/Applications/.MacLayoutSwitcherNext-T40-raxhghuz/previous.app",
+    "publication": "Next main and separate update archive; first publication receipt4a8fd17 in audit, final metadata archive verification in workspace outputs"
+  },
+  "previousNext153ManualAcceptance": {
+    "version": "1.5.3",
+    "status": "partial-pass",
+    "passed": "Safari ya.ru selected мзт + physical Option → vpn",
+    "answer": "Получилось vpn",
+    "date": "2026-11-10",
+    "pending": "Codex command palette; G33 Safari freshly typed шорты кмсф + Option without selection",
+    "limit": "Explicit user confirmation; no independent AX-after, test tab already closed; synthetic CUA attempts inconclusive"
   }
 };

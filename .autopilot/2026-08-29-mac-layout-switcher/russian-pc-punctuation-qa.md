@@ -35,3 +35,9 @@ Native final matrix includes eight live queued modes, exact multi-source undo, e
 Final full speech-enabled release build and mounted DMG pass deep/strict signature and all23 bundled files/symlinks comparison. 55 build inputs match reviewed Sources and Package files plus VERSION1.5.4; build-input SHA `bb4ca0086d14531c47ecff8584d5ff1c767a1d1150fa73ad19620f324f78dca5`. Binary SHA `d968c163bfec1601e7a128086c556f74a32de128c30929319c0348bda48211c4`; DMG SHA `defe586aff16beb400ca7635a4892d71b2b10267ce9ccef1744d7028786d436e`. Final broad Next regression runner exited0: default, all repair modes, RussianWin Option/caret pass; log SHA `ebe5c2ef0846fa4dc40ecd06f2695106140115ec32aa37066c298b7c10c66442`. All14 executor freeze hashes remain unchanged. Installation/publication status follows separately.
 
 Linux transferred archive SHA256 `12d0926584286833e3ecfa798103777c4ae4c7df582ffcff432f05c23a87ce96` matched locally and on the isolated server. No stable app/repository/archive changes.
+
+## Release and installation
+
+Code commit `6b680f5a31f6d59773a2824e5a3eba1343a1a84d`. Next1.5.4 installed at /Applications/MacLayoutSwitcherNext.app, exact23-file bundle verified and deep/strict signed. Old PID5370 stopped; new PID79793 observed. Backup1.5.3: `/Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app`. No settings/TCC forcing or stable application changes.
+
+Code published to Next main and separate archive; rawVERSION1.5.4, public main, archiveSHA `6076dce04838a0222f1e56d13264f6409f4d4945a974bada4e15adae4ddfdbb2`, PAX commit and all738 Git blobs/modes verified. Final metadata commit/archive verification is saved in workspace outputs to avoid a self-referential hash. One physical ABC ghbdtn + Shift+/ + Space question is pending; no hardware or all-app acceptance claimed.

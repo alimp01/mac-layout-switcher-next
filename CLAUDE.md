@@ -1,3 +1,11 @@
+# Next 1.5.4 / G36 — 2026-11-27
+
+«Русская — ПК» теперь учитывается при исправлении текста из ABC/US: Shift+/ ? → запятая, ещё7 отличающихся знаков проверены по native TIS. Обычная Russian, английские вопросы, technical guards/словари остаются прежними. Устранены также быстрый знак во время live replacement и до main completion, потеря undo при нескольких RU источниках, mixed reverse auto punctuation. Code6b680f5.
+
+Оба финальных независимых ревью APPROVE0; frozen112manifest d773c9ca0e02e9d52b27d4d5dc696dd9a99e1fd84002d633dd1c56b79d9565f6. ActualLinux118/0; finalnative matrix/default/repair/Option/caret PASS; полный speech build и mounted23-fileDMG exactsource verified. Два meaningful identical RED→GREEN punctuation fixtures плюс independent completion-gap closure. См. russian-pc-punctuation-spec/qa, T41, audit/russian-pc-punctuation.
+
+1.5.4 опубликована и установлена; PID79793, backup1.5.3 в /Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app. Code archive/rawVERSION/main/PAX/all738 blobs verified; финальный metadata archive receipt — в workspace outputs/russian-pc-punctuation. Физическая проверка пока НЕ принята: задан один вопрос ABC ghbdtn + Shift+/ + Space → привет,; ждать ответа, не спрашивать заново. Запуск процесса не доказывает его TCC trust. Прежние физические G33/G35 случаи остаются открытыми. Stable app/repo/archive не менять. Root только metadata/release; продукт/тесты через executor и два ревью.
+
 # Next 1.5.3 / G35 — 2026-11-10
 
 Общие отказы выбранного/старого текста и editable ComboBox исправлены, code 8a8907a. Два финальных независимых ревью APPROVE0; manifest 109 файлов 91e702f8767fd0b6bc604b48fe88c275e9eb0c404c4f7498dd98444f183b5337. Pristine WebCore baseline→final: «🙂 кмсф tail»→«🙂 rvca tail», ровно одна запись и правильный caret. Linux110/0, native targeted checks, полный speech build и mounted DMG23files PASS. См. replacement-compatibility-qa.md: полный старый прогон и финальные targeted проверки имеют разный явно записанный provenance.

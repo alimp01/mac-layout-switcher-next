@@ -51,4 +51,4 @@
 
 | G35 | «Опять ошибка… починить это везде…» | in-ticket | Next1.5.3 fix/reviews/release done; physical Safari selected мзт→vpn accepted; exact Codex palette pending | replacement-compatibility-spec.md → T40 |
 
-| G36 | «у меня клавитура русская это русская ПК… shift и знак вопроса… меняешь на ? вместо ,» | in-ticket | Учитывать пунктуацию выбранной «Русской — ПК» при исправлении; сохранять английские вопросы и прежние гарантии ввода | russian-pc-punctuation-spec.md → T41 |
+| G36 | «у меня клавитура русская это русская ПК… shift и знак вопроса… меняешь на ? вместо ,» | in-ticket | Учитывать пунктуацию выбранной «Русской — ПК» при исправлении; сохранять английские вопросы и прежние гарантии ввода | russian-pc-punctuation-spec.md → T41; 1.5.4 installed/published, physical acceptance pending |

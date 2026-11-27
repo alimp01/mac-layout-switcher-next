@@ -1,0 +1,12 @@
+{
+  "version": "1.5.4",
+  "commit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
+  "sha256": "6076dce04838a0222f1e56d13264f6409f4d4945a974bada4e15adae4ddfdbb2",
+  "bytes": 2348555,
+  "verifiedGitBlobs": 738,
+  "rawVersion": true,
+  "publicMain": true,
+  "paxCommit": true,
+  "allFilesAndModesVerified": true,
+  "verifiedAt": "2026-11-27T12:07:12.465457+00:00"
+}

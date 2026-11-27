@@ -1,0 +1,14 @@
+{
+  "version": "1.5.4",
+  "installedPath": "/Applications/MacLayoutSwitcherNext.app",
+  "oldVersion": "1.5.3",
+  "oldPIDs": [
+    5370
+  ],
+  "installedPID": 79793,
+  "backup": "/Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app",
+  "binarySHA256": "d968c163bfec1601e7a128086c556f74a32de128c30929319c0348bda48211c4",
+  "allBundledFilesVerified": 23,
+  "codeCommit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
+  "physicalAcceptance": "pending; process running does not prove TCC permission or real keyboard acceptance"
+}
