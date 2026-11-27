@@ -1,3 +1,11 @@
+# Next1.5.4 permission follow-up — 2026-11-27
+
+User enabled both permissions but onboarding remained. Actual process80733 was running old1.5.3 from /Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app. Stopped it. All four root-created Next rollback bundles1.5.0–1.5.3 are now verified ZIPs under workspace outputs/russian-pc-punctuation/rollback-archives; their duplicate .app directories were removed after file/symlink equality verification and unregistered where registered. Two unregistered bundles returned lsregister -10814; current /Applications/MacLayoutSwitcherNext.app was force-registered successfully. No product/TCC/settings edits.
+
+Correct1.5.4 is running PID80896. Content-free public CGGetEventTapList confirms its own enabled active session tap (options0, keyboardDown/up true). This establishes working capture initialization for the installed process; physical punctuation acceptance remains pending. Do not ask user to regrant permissions again based on the old screenshot. Old backup paths below are historical and no longer contain apps; use verified ZIPs.
+
+INSTALL RULE: keep rollback backups as verified ZIP archives outside /Applications; do not leave runnable same-bundle-ID previous.app copies in hidden /Applications folders. After launch verify exact executable path, singleton process, and own enabled tap where possible, not merely a transient new PID. Never reset/edit TCC to bypass permission.
+
 # Next 1.5.4 / G36 — 2026-11-27
 
 «Русская — ПК» теперь учитывается при исправлении текста из ABC/US: Shift+/ ? → запятая, ещё7 отличающихся знаков проверены по native TIS. Обычная Russian, английские вопросы, technical guards/словари остаются прежними. Устранены также быстрый знак во время live replacement и до main completion, потеря undo при нескольких RU источниках, mixed reverse auto punctuation. Code6b680f5.

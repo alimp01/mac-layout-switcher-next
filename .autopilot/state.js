@@ -1207,15 +1207,16 @@ window.STATE =
     "oldPIDs": [
       5370
     ],
-    "installedPID": 79793,
-    "backup": "/Applications/.MacLayoutSwitcherNext-T41-yxbjb90v/previous.app",
+    "installedPID": 80896,
+    "backup": "/Users/ilyaalimpiev/Documents/Codex/2026-09-16/mac-layout-switcher-punto-caramba-switcher/outputs/russian-pc-punctuation/rollback-archives/MacLayoutSwitcherNext-1.5.3-MacLayoutSwitcherNext-T41-yxbjb90v.zip",
     "codeCommit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
     "physicalAcceptance": "pending; process running does not prove TCC permission or real keyboard acceptance",
     "helperSHA256": "00f2c7ce5187ef8c793d245ec1ec759c47404d30c331843065abb212b2ce4e6c",
     "status": "published and installed; Russian PC punctuation physical acceptance pending",
     "repository": "alimp01/mac-layout-switcher-next",
     "artifact": "MacLayoutSwitcherNext-1.5.4.dmg",
-    "publication": "Code main/rawVERSION/public HTTPS archive/PAX/all738 Git blobs and modes verified; final metadata archive receipt in workspace outputs"
+    "publication": "Code main/rawVERSION/public HTTPS archive/PAX/all738 Git blobs and modes verified; final metadata archive receipt in workspace outputs",
+    "captureRuntime": "Own enabled active keyboard session tap verified27.11 after duplicate rollback app cleanup"
   },
   "wordCoverageAudit": {
     "independentRU": 459,
@@ -1633,8 +1634,9 @@ window.STATE =
     "linux": "118/0 actual final V3 full run",
     "codeCommit": "6b680f5a31f6d59773a2824e5a3eba1343a1a84d",
     "version": "1.5.4",
-    "installedPID": 79793,
-    "publicCodeArchiveSHA256": "6076dce04838a0222f1e56d13264f6409f4d4945a974bada4e15adae4ddfdbb2"
+    "installedPID": 80896,
+    "publicCodeArchiveSHA256": "6076dce04838a0222f1e56d13264f6409f4d4945a974bada4e15adae4ddfdbb2",
+    "permissionFollowup": "Old1.5.3 rollback bundle was running; verified ZIP backup cleanup + correct1.5.4 launch resolved capture; physical punctuation remains pending"
   },
   "previousNext153Release": {
     "version": "1.5.3",
@@ -1665,5 +1667,23 @@ window.STATE =
     "date": "2026-11-10",
     "pending": "Codex command palette; G33 Safari freshly typed шорты кмсф + Option without selection",
     "limit": "Explicit user confirmation; no independent AX-after, test tab already closed; synthetic CUA attempts inconclusive"
+  },
+  "permissionRuntimeAudit": {
+    "date": "2026-11-27",
+    "runningDuplicateVersion": "1.5.3",
+    "stoppedPID": 80733,
+    "runningVersion": "1.5.4",
+    "runningPID": 80896,
+    "tap": {
+      "pid": 80896,
+      "enabled": true,
+      "options": 0,
+      "location": 1,
+      "keyboardDown": true,
+      "keyboardUp": true
+    },
+    "noTCCChanges": true,
+    "rollbackArchiveDirectory": "/Users/ilyaalimpiev/Documents/Codex/2026-09-16/mac-layout-switcher-punto-caramba-switcher/outputs/russian-pc-punctuation/rollback-archives",
+    "physicalPunctuationAcceptance": "pending"
   }
 };
